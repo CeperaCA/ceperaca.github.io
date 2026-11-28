@@ -30,7 +30,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .loader-spark.three{bottom:19%;left:19%;font-size:clamp(14px,3vw,26px);animation-delay:1.2s}
 #loaderLogo{position:relative;z-index:1;display:block;width:min(76%,340px);max-height:46vh;object-fit:contain;filter:drop-shadow(0 14px 22px #10142b66);animation:logo-arrive .8s cubic-bezier(.2,.8,.2,1) both;flex:0 1 auto;margin:0 auto auto}
 .loader-caption{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 1vh;flex:none;width:100%}
-.loader-caption span{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:transparent;font-size:clamp(17px,4vw,22px);font-weight:900;letter-spacing:.025em;color:#ffd45a;text-align:center;white-space:nowrap;-webkit-text-stroke:1px #8a4b08;text-shadow:0 2px 3px #4a2600,0 0 7px #9b5b00,0 0 12px #6b3d00}
+.loader-caption span{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:transparent;font-size:clamp(17px,4vw,22px);font-weight:900;letter-spacing:.025em;color:#fff200;text-align:center;white-space:nowrap;-webkit-text-stroke:1px #8a4b08;text-shadow:0 2px 3px #4a2600,0 0 7px #ffcf00,0 0 12px #ffb900}
 .loader-version{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:2;font-size:12px;letter-spacing:.04em;color:#ffffffd9;text-shadow:0 1px 3px #001c56}.loader-track{width:100%;height:clamp(28px,5.5vh,42px);padding:4px;border:4px solid #ffc84b;border-radius:999px;background:linear-gradient(180deg,#073b83,#061c55);overflow:hidden;box-shadow:0 3px 0 #a85b13,0 5px 15px #00183f99,inset 0 2px 5px #00143c}
 .loader-fill{display:block;width:0;height:100%;border-radius:999px;background:linear-gradient(180deg,#8ffaff 0%,#24d9ff 38%,#00a9f4 72%,#0878dc 100%);box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -2px 3px #0066bd;transition:width .12s linear}
 @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.18)}}
@@ -40,9 +40,12 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 @media(prefers-reduced-motion:reduce){#loaderLogo,.loader-spark{animation:none}.loader-fill{transition:none}}
 .transcript-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#090714d9}
 .transcript-modal[hidden]{display:none}
-.transcript-dialog{width:min(100%,460px);max-height:min(68vh,560px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
+.transcript-dialog{width:min(100%,460px);max-height:min(76vh,640px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
 .transcript-header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 10px 8px 14px;border-bottom:1px solid #ffffff24}
 .transcript-header button{font-size:27px;line-height:1}
+.transcript-font-controls{display:flex;align-items:center;gap:7px;margin-right:auto}
+.transcript-font-controls button{width:36px;height:34px;border-radius:10px;font-size:16px;font-weight:800;background:#51446f;color:#fff}
+.transcript-font-controls button:active{transform:scale(.96)}
 .transcript-text{overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
@@ -106,7 +109,7 @@ button:disabled{opacity:.3;cursor:default}
 </footer>
 <div id="transcriptModal" class="transcript-modal" hidden role="dialog" aria-modal="true" aria-label="Текст аудио">
   <div class="transcript-dialog">
-    <div class="transcript-header"><button id="closeTranscript" type="button" aria-label="Закрыть">×</button></div>
+    <div class="transcript-header"><div class="transcript-font-controls"><button id="decreaseTranscriptFont" type="button" aria-label="Уменьшить шрифт" title="Уменьшить шрифт">A−</button><button id="increaseTranscriptFont" type="button" aria-label="Увеличить шрифт" title="Увеличить шрифт">A+</button></div><button id="closeTranscript" type="button" aria-label="Закрыть">×</button></div>
     <div id="transcriptText" class="transcript-text">Загрузка текста...</div>
   </div>
 </div>
@@ -135,6 +138,9 @@ button:disabled{opacity:.3;cursor:default}
   const transcriptModal = document.getElementById('transcriptModal');
   const transcriptText = document.getElementById('transcriptText');
   const closeTranscript = document.getElementById('closeTranscript');
+  const decreaseTranscriptFont = document.getElementById('decreaseTranscriptFont');
+  const increaseTranscriptFont = document.getElementById('increaseTranscriptFont');
+  let transcriptFontSize = 24;
   const audioControls = document.getElementById('audioControls');
   const previous = document.getElementById('previous');
   const next = document.getElementById('next');
