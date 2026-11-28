@@ -266,6 +266,7 @@ button:disabled{opacity:.3;cursor:default}
     audioCurrentTime.textContent = '0:00';
     audioDuration.textContent = '0:00';
     transcriptModal.hidden = true;
+    transcriptText.scrollTop = 0;
     transcriptContent = null;
     showTranscript.disabled = true;
     downloadAudio.hidden = true;
@@ -284,9 +285,15 @@ button:disabled{opacity:.3;cursor:default}
     });
 
     const audioPath = stem + '.mp3';
+    // Показываем элементы управления сразу, не дожидаясь загрузки метаданных MP3.
+    // Если аудио для страницы нет, обработчик ошибки скроет их.
+    audioControls.hidden = false;
+    audioProgressRow.hidden = false;
+    audioProgress.hidden = false;
     player.onerror = () => {
+      if (requestId !== pageRequestId) return;
       player.pause(); player.removeAttribute('src'); player.load();
-      audioControls.hidden = audioProgress.hidden = true;
+      audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = true;
       downloadAudio.hidden = true; downloadAudio.removeAttribute('href');
     };
     player.onloadedmetadata = () => {
@@ -318,6 +325,7 @@ button:disabled{opacity:.3;cursor:default}
   showTranscript.addEventListener('click', () => {
     if (!transcriptContent) return;
     transcriptText.textContent = transcriptContent;
+    transcriptText.scrollTop = 0;
     transcriptModal.hidden = false;
   });
 
