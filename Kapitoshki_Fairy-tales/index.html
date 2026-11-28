@@ -16,7 +16,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .stage{flex:1 1 0;min-height:0;min-width:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
  padding:max(8px,env(safe-area-inset-top)) 8px 6px}
 #pageCanvas{position:relative;display:flex;flex:0 0 100%;align-items:center;justify-content:center;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden}
-#picture{display:block;flex:none;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;
+#picture{display:block;flex:none;width:auto;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;}
  pointer-events:none;user-select:none;-webkit-user-drag:none}
 .page-overlay{position:absolute;left:50%;width:auto;height:auto;max-width:85%;max-height:24%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:translateX(-50%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.42))}
 #pictureUp{top:0;bottom:auto}
@@ -40,21 +40,21 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 @media(prefers-reduced-motion:reduce){#loaderLogo,.loader-spark{animation:none}.loader-fill{transition:none}}
 .transcript-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#090714d9}
 .transcript-modal[hidden]{display:none}
-.transcript-dialog{width:min(100%,460px);max-height:min(76vh,640px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
+.transcript-dialog{width:min(100%,460px);height:min(76vh,640px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
 .transcript-header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 10px 8px 14px;border-bottom:1px solid #ffffff24}
 .transcript-header button{font-size:27px;line-height:1}
 .transcript-font-controls{display:flex;align-items:center;gap:7px;margin-right:auto}
 .transcript-font-controls button{width:36px;height:34px;border-radius:10px;font-size:16px;font-weight:800;background:#51446f;color:#fff}
 .transcript-font-controls button:active{transform:scale(.96)}
-.transcript-text{overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.transcript-text{flex:1 1 auto;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
  display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#171522}
 #audioPlayer{display:none}
 #audioPlayer[hidden],#downloadAudio[hidden],#playAudio[hidden],#audioProgress[hidden],#audioProgressRow[hidden]{display:none}
 .audio-progress-row{display:flex;align-items:center;width:100%;min-height:22px;padding:0 12px;gap:9px}
-#audioProgressRow[hidden]{display:flex!important;visibility:hidden}
-#audioProgressRow[hidden] *{visibility:hidden}
+#audioProgressRow[hidden]{display:none!important}
+.audio-progress-row{transition:none}
 .audio-time{flex:0 0 38px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:#ddd}
 #audioProgress{display:block;flex:1;min-width:0;width:100%;height:6px;accent-color:#a995d8;cursor:pointer}
 .navigation{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;padding:0 10px;min-height:48px}
@@ -285,6 +285,8 @@ button:disabled{opacity:.3;cursor:default}
       const cleanText = text.trim();
       if (cleanText) {
         transcriptContent = cleanText;
+        transcriptText.textContent = cleanText;
+        transcriptText.scrollTop = 0;
         showTranscript.hidden = false;
       }
     }).catch(() => {
@@ -349,8 +351,8 @@ button:disabled{opacity:.3;cursor:default}
 
   showTranscript.addEventListener('click', () => {
     if (!transcriptContent) return;
-    transcriptText.textContent = transcriptContent;
-    // При повторном открытии той же страницы сохраняем текущую прокрутку.
+    // Текст уже установлен при загрузке страницы: не переписываем textContent,
+    // иначе браузер может сбросить scrollTop при повторном открытии.
     transcriptModal.hidden = false;
   });
 
