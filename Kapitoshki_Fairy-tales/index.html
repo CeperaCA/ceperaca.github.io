@@ -29,14 +29,13 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 #loaderLogo{position:relative;z-index:1;display:block;width:min(76%,340px);max-height:46vh;object-fit:contain;filter:drop-shadow(0 14px 22px #10142b66);animation:logo-arrive .8s cubic-bezier(.2,.8,.2,1) both;flex:0 1 auto;margin:0 auto auto}
 .loader-caption{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:15px;margin:0 auto 1vh;flex:none}
 .loader-caption span{font-size:clamp(27px,6vw,48px);font-weight:900;letter-spacing:.015em;color:#fff;text-align:center;-webkit-text-fill-color:#fff;-webkit-text-stroke:2px #0876d8;paint-order:stroke fill;text-shadow:0 3px 0 #0754ad,0 5px 0 #063b85,0 7px 12px #001c56,0 0 14px #83dfff}
-.loader-track{width:min(100%,390px);height:clamp(28px,5.5vh,42px);padding:4px;border:4px solid #ffc84b;border-radius:999px;background:linear-gradient(180deg,#073b83,#061c55);overflow:hidden;box-shadow:0 3px 0 #a85b13,0 5px 15px #00183f99,inset 0 2px 5px #00143c}
-.loader-track:after{content:"";display:block;width:0;height:100%;border-radius:999px;background:linear-gradient(180deg,#8ffaff 0%,#24d9ff 38%,#00a9f4 72%,#0878dc 100%);box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -2px 3px #0066bd;animation:loader-fill .65s cubic-bezier(.18,.72,.25,1) forwards}
-@keyframes loader-fill{from{width:0}to{width:100%}}
+.loader-track{width:96%;height:clamp(28px,5.5vh,42px);padding:4px;border:4px solid #ffc84b;border-radius:999px;background:linear-gradient(180deg,#073b83,#061c55);overflow:hidden;box-shadow:0 3px 0 #a85b13,0 5px 15px #00183f99,inset 0 2px 5px #00143c}
+.loader-fill{display:block;width:0;height:100%;border-radius:999px;background:linear-gradient(180deg,#8ffaff 0%,#24d9ff 38%,#00a9f4 72%,#0878dc 100%);box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -2px 3px #0066bd;transition:width .12s linear}
 @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.18)}}
 @keyframes logo-arrive{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(orientation:landscape){#loader{padding:10px 18px;gap:6px}#loaderLogo{width:min(58%,260px);max-height:42vh}.loader-caption{gap:8px;margin:0 auto}.loader-caption span{font-size:clamp(20px,3vw,32px)}.loader-track{height:24px}}
+@media(orientation:landscape){#loader{padding:10px 18px;gap:6px}#loaderLogo{width:min(58%,260px);max-height:42vh}.loader-caption{gap:8px;margin:0 auto}.loader-caption span{font-size:clamp(20px,3vw,32px)}.loader-track{height:24px;width:96%}}
 @media(min-width:600px){.stage{padding:10px 14px 8px}.controls{padding-left:0;padding-right:0}.navigation{min-height:54px}.audio-progress-row{padding:0 16px}}
-@media(prefers-reduced-motion:reduce){#loaderLogo,.loader-spark{animation:none}.loader-track:after{animation:none;width:100%}}
+@media(prefers-reduced-motion:reduce){#loaderLogo,.loader-spark{animation:none}.loader-fill{transition:none}}
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
  display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#171522}
 #audioPlayer{display:none}
@@ -70,7 +69,7 @@ button:disabled{opacity:.3;cursor:default}
   <span class="loader-spark two" aria-hidden="true">✧</span>
   <span class="loader-spark three" aria-hidden="true">✦</span>
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"></div></div>
+  <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <main class="stage"><div id="pageCanvas"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></main>
 <footer class="controls">
@@ -115,11 +114,19 @@ button:disabled{opacity:.3;cursor:default}
   const previous = document.getElementById('previous');
   const next = document.getElementById('next');
   const pad = n => String(n).padStart(2, '0');
+  const loaderFill = document.getElementById('loaderFill');
   let loaderFinishScheduled = false;
+  let pageRequestId = 0;
+
+  function setLoadingProgress(value) {
+    if (loaderFinishScheduled) return;
+    loaderFill.style.width = Math.max(0, Math.min(100, value)) + '%';
+  }
 
   function finishLoading() {
     if (loaderFinishScheduled) return;
     loaderFinishScheduled = true;
+    loaderFill.style.width = '100%';
     loader.hidden = true;
   }
 
@@ -150,41 +157,56 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   async function discoverPages() {
-    // Вступительные страницы лежат в корне pages, остальные — в тематических папках.
-    await scanGroup('', 1, true);
-    for (const directory of ['03/', '04/', '05/', '06/']) {
-      await scanGroup(directory, 1, true);
+    const groups = [['', 1], ['03/', 1], ['04/', 1], ['05/', 1], ['06/', 1], ['', 7]];
+    for (let i = 0; i < groups.length; i++) {
+      await scanGroup(groups[i][0], groups[i][1], true);
+      setLoadingProgress(5 + (i + 1) / groups.length * 30);
     }
-    // Продолжение общей нумерации в корне после тематических папок.
-    // Например, страница 07.png отображается после содержимого папки 06/.
-    await scanGroup('', 7, true);
-
     if (!pages.length) {
       picture.alt = 'В папке pages не найдены картинки';
       previous.hidden = next.hidden = true;
       loader.innerHTML = '<div>В папке pages не найдены картинки</div>';
       return;
     }
-    showPage(0);
+    await showPage(0, true);
   }
 
-  function setOptionalLayer(element, path) {
-    element.hidden = true;
-    element.removeAttribute('src');
-    element.onload = () => { element.hidden = false; };
-    element.onerror = () => { element.hidden = true; };
-    element.src = path;
+  function preloadImage(path) {
+    return new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => resolve(path);
+      image.onerror = () => resolve(null);
+      image.src = path;
+    });
   }
 
-  function showPage(index) {
+  async function showPage(index, initial = false) {
     current = Math.max(0, Math.min(pages.length - 1, index));
+    const requestId = ++pageRequestId;
     const page = pages[current];
     const stem = 'pages/' + page.directory + pad(page.number);
-    setOptionalLayer(pictureUp, stem + '_up.png');
-    setOptionalLayer(pictureDown, stem + '_down.png');
-    picture.onload = finishLoading;
-    picture.onerror = finishLoading;
-    picture.src = page.image;
+    const [mainReady, upReady, downReady] = await Promise.all([
+      preloadImage(page.image),
+      preloadImage(stem + '_up.png'),
+      preloadImage(stem + '_down.png')
+    ]);
+    if (requestId !== pageRequestId) return;
+    if (!mainReady) { picture.alt = 'Не удалось загрузить страницу'; return; }
+
+    picture.src = mainReady;
+    pictureUp.hidden = !upReady;
+    pictureDown.hidden = !downReady;
+    if (upReady) pictureUp.src = upReady; else pictureUp.removeAttribute('src');
+    if (downReady) pictureDown.src = downReady; else pictureDown.removeAttribute('src');
+
+    if (initial) {
+      setLoadingProgress(65);
+      requestAnimationFrame(() => {
+        if (requestId !== pageRequestId) return;
+        setLoadingProgress(85);
+        requestAnimationFrame(() => { if (requestId === pageRequestId) finishLoading(); });
+      });
+    }
 
     previous.hidden = current === 0;
     next.hidden = current === pages.length - 1;
@@ -209,6 +231,7 @@ button:disabled{opacity:.3;cursor:default}
       downloadAudio.hidden = true; downloadAudio.removeAttribute('href');
     };
     player.onloadedmetadata = () => {
+      if (requestId !== pageRequestId) return;
       audioControls.hidden = audioProgress.hidden = false;
       downloadAudio.href = audioPath;
       downloadAudio.download = pad(page.number) + '.mp3';
