@@ -40,13 +40,13 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 @media(prefers-reduced-motion:reduce){#loaderLogo,.loader-spark{animation:none}.loader-fill{transition:none}}
 .transcript-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#090714d9}
 .transcript-modal[hidden]{display:none}
-.transcript-dialog{width:min(100%,460px);max-height:min(76vh,640px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
+.transcript-dialog{width:min(100%,460px);height:min(76vh,640px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
 .transcript-header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 10px 8px 14px;border-bottom:1px solid #ffffff24}
 .transcript-header button{font-size:27px;line-height:1}
 .transcript-font-controls{display:flex;align-items:center;gap:7px;margin-right:auto}
 .transcript-font-controls button{width:36px;height:34px;border-radius:10px;font-size:16px;font-weight:800;background:#51446f;color:#fff}
 .transcript-font-controls button:active{transform:scale(.96)}
-.transcript-text{overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.transcript-text{flex:1 1 auto;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
  display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#171522}
@@ -220,9 +220,14 @@ button:disabled{opacity:.3;cursor:default}
 
   async function showPage(index, initial = false) {
     current = Math.max(0, Math.min(pages.length - 1, index));
-    // Сбрасываем прокрутку сразу при перелистывании, не после загрузки картинки.
-    // Сброс прокрутки нужен только при переходе на другую страницу.
+
+    // Смена страницы завершает состояние предыдущего текста.
+    // Закрываем окно и очищаем прокручиваемый элемент до любых асинхронных запросов.
+    transcriptModal.hidden = true;
     transcriptText.scrollTop = 0;
+    transcriptText.textContent = '';
+    transcriptContent = null;
+
     const requestId = ++pageRequestId;
     const page = pages[current];
     const stem = 'pages/' + page.directory + pad(page.number);
@@ -270,8 +275,6 @@ button:disabled{opacity:.3;cursor:default}
     audioProgress.value = 0;
     audioCurrentTime.textContent = '0:00';
     audioDuration.textContent = '0:00';
-    transcriptModal.hidden = true;
-    transcriptContent = null;
     showTranscript.hidden = true;
     downloadAudio.hidden = true;
     downloadAudio.removeAttribute('href');
@@ -285,6 +288,12 @@ button:disabled{opacity:.3;cursor:default}
       const cleanText = text.trim();
       if (cleanText) {
         transcriptContent = cleanText;
+        transcriptText.textContent = cleanText;
+        // Новый текст страницы всегда начинается с нулевой позиции.
+        transcriptText.scrollTop = 0;
+        requestAnimationFrame(() => {
+          if (requestId === pageRequestId) transcriptText.scrollTop = 0;
+        });
         showTranscript.hidden = false;
       }
     }).catch(() => {
@@ -349,8 +358,8 @@ button:disabled{opacity:.3;cursor:default}
 
   showTranscript.addEventListener('click', () => {
     if (!transcriptContent) return;
-    transcriptText.textContent = transcriptContent;
-    // При повторном открытии той же страницы сохраняем текущую прокрутку.
+    // Не переписываем textContent: это может сбросить scrollTop.
+    // Пока страница не менялась, позиция прокрутки остаётся прежней.
     transcriptModal.hidden = false;
   });
 
