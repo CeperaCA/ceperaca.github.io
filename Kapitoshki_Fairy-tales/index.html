@@ -209,10 +209,14 @@ button:disabled{opacity:.3;cursor:default}
     if (downReady) pictureDown.src = downReady; else pictureDown.removeAttribute('src');
 
     if (initial) {
-      setLoadingProgress(100);
-      requestAnimationFrame(() => {
+      // Не скрываем экран загрузки, пока CSS-анимация не доведёт полосу до 100%.
+      const completeVisualFill = () => {
         if (requestId === pageRequestId) finishLoading();
-      });
+      };
+      loaderFill.addEventListener('transitionend', completeVisualFill, { once: true });
+      setLoadingProgress(100);
+      // Резервный вариант для браузеров, где transitionend не срабатывает.
+      setTimeout(completeVisualFill, 260);
     }
 
     previous.hidden = current === 0;
