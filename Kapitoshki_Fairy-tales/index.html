@@ -30,6 +30,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .loader-spark.three{top:31%;left:28%;font-size:clamp(15px,3.5vw,28px);animation-delay:1.2s}
 .loader-spark.four{top:25%;left:3%;font-size:clamp(17px,3.8vw,29px);animation-delay:.35s}
 .loader-spark.five{top:29%;right:3%;font-size:clamp(16px,3.5vw,27px);animation-delay:1.55s}
+.loader-lantern-glow{position:absolute;z-index:1;width:clamp(28px,8vw,42px);height:clamp(28px,8vw,42px);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,244,154,.55) 0%,rgba(255,204,67,.34) 28%,rgba(255,166,35,.14) 52%,transparent 74%);filter:blur(2px);animation:lantern-glow 2.8s ease-in-out infinite;will-change:opacity,transform}.loader-lantern-glow.left{left:66.5%;top:46.5%;animation-delay:.2s}.loader-lantern-glow.middle{left:77%;top:49.5%;width:clamp(32px,9vw,48px);height:clamp(32px,9vw,48px);animation-delay:1s}.loader-lantern-glow.right{left:88.5%;top:52%;width:clamp(38px,10vw,54px);height:clamp(38px,10vw,54px);animation-delay:1.7s}@keyframes lantern-glow{0%,100%{opacity:.42;transform:scale(.88)}50%{opacity:1;transform:scale(1.16)}}
 .loader-water-effect{position:absolute;z-index:1;left:27%;bottom:14%;width:clamp(58px,18vw,92px);height:12px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(115,231,255,.95) 0%,rgba(28,174,255,.72) 35%,rgba(0,115,255,.22) 66%,transparent 100%);box-shadow:0 0 9px rgba(48,190,255,.8),0 0 20px rgba(0,135,255,.45);filter:blur(.3px);animation:water-blue-glow 3.2s ease-in-out infinite;will-change:transform,opacity}
 #loaderLogo{position:relative;z-index:2;display:block;width:min(76%,340px);max-height:46vh;object-fit:contain;filter:drop-shadow(0 14px 22px #10142b66);animation:logo-arrive .8s cubic-bezier(.2,.8,.2,1) both;flex:0 1 auto;margin:0 auto}
 .loader-caption{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;margin:auto auto 1vh;flex:none;width:100%}
@@ -92,6 +93,9 @@ button:disabled{opacity:.3;cursor:default}
   <span class="loader-spark four" aria-hidden="true">✧</span>
   <span class="loader-spark five" aria-hidden="true">✦</span>
   <span class="loader-water-effect" aria-hidden="true"></span>
+  <span class="loader-lantern-glow left" aria-hidden="true"></span>
+  <span class="loader-lantern-glow middle" aria-hidden="true"></span>
+  <span class="loader-lantern-glow right" aria-hidden="true"></span>
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
   <small class="loader-version">v1.0</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
