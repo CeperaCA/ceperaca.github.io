@@ -221,8 +221,8 @@ button:disabled{opacity:.3;cursor:default}
   async function showPage(index, initial = false) {
     current = Math.max(0, Math.min(pages.length - 1, index));
     // Сбрасываем прокрутку сразу при перелистывании, не после загрузки картинки.
+    // Сброс прокрутки нужен только при переходе на другую страницу.
     transcriptText.scrollTop = 0;
-    requestAnimationFrame(() => { transcriptText.scrollTop = 0; });
     const requestId = ++pageRequestId;
     const page = pages[current];
     const stem = 'pages/' + page.directory + pad(page.number);
@@ -350,8 +350,7 @@ button:disabled{opacity:.3;cursor:default}
   showTranscript.addEventListener('click', () => {
     if (!transcriptContent) return;
     transcriptText.textContent = transcriptContent;
-    transcriptText.scrollTop = 0;
-    requestAnimationFrame(() => { transcriptText.scrollTop = 0; });
+    // При повторном открытии той же страницы сохраняем текущую прокрутку.
     transcriptModal.hidden = false;
   });
 
