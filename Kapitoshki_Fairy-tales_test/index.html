@@ -153,7 +153,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.37</small>
+  <small class="loader-version">v1.38</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -396,14 +396,12 @@ button:disabled{opacity:.3;cursor:default}
     audioUpHeightPromise = alphabetMode ? Promise.resolve() : measureAudioUpHeight(folderId);
     tocButton.hidden = alphabetMode || !tocEntries.length;
     if (alphabetMode) {
-      pictureFrame.style.display = 'none';
-      pageCanvas.style.display = 'none';
+      pictureFrame.style.display = '';
+      pageCanvas.style.display = '';
       developmentPage.classList.remove('visible');
-      showAlphabetPage(0);
-      if (initial) {
-        setLoadingProgress(100);
-        setTimeout(finishLoading, 550);
-      }
+      // Сначала показываем обложку раздела (страница 01).
+      // Следующий шаг открывает первую страницу букв.
+      await showPage(0, initial);
       return;
     }
     if (!pages.length) {
