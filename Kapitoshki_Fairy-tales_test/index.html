@@ -41,7 +41,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .transcript-header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 10px 8px 14px;border-bottom:1px solid #ffffff24}
 .transcript-header button{font-size:27px;line-height:1}
 .transcript-font-controls{display:flex;align-items:center;gap:7px;margin-right:auto}
-.transcript-font-controls button{width:36px;height:34px;border-radius:10px;font-size:16px;font-weight:800;background:#e8e0ee;color:#51465d}
+.transcript-font-controls button{width:44px;height:44px;min-width:44px;border:0;border-radius:14px;font-size:17px;font-weight:700;background:#51446f;color:#fff;box-shadow:0 3px 0 #302843;cursor:pointer}
 .transcript-text{display:block;flex:1 1 0;min-height:0;height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
@@ -149,7 +149,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.26</small>
+  <small class="loader-version">v1.28</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
