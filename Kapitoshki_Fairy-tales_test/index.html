@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171522">
+<meta name="theme-color" content="#29283a">
 <link rel="icon" type="image/png" sizes="64x64" href="resources/icon.png">
 <link rel="shortcut icon" type="image/png" href="resources/icon.png">
 <link rel="apple-touch-icon" href="resources/icon.png">
@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
-body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;background:#f5f1eb;color:#514b55;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;background:#29283a;color:#f0edf5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column;touch-action:pan-y}
 .stage{flex:1 1 0;min-height:0;min-width:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
  padding:max(8px,env(safe-area-inset-top)) 8px 6px}
@@ -46,7 +46,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .transcript-text{display:block;flex:1 1 0;min-height:0;height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
- display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#f5f1eb}
+ display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#29283a}
 #audioPlayer{display:none}
 #audioPlayer[hidden],#downloadAudio[hidden],#playAudio[hidden],#audioProgress[hidden],#audioProgressRow[hidden]{display:none}
 .audio-progress-row{display:flex;align-items:center;width:100%;min-height:22px;padding:0 12px;gap:9px}
@@ -63,7 +63,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .page-arrows button:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 3px 0 #d5cadf}
 #tocPage{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px}
 #tocPage[hidden]{display:none}
-.toc-heading{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:center;padding:8px 4px 4px;background:#f5f1eb}.toc-heading img{display:block;width:min(58%,220px);height:44px;object-fit:contain;object-position:center;pointer-events:none}
+.toc-heading{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:center;padding:8px 4px 4px;background:#29283a}.toc-heading img{display:block;width:min(58%,220px);height:44px;object-fit:contain;object-position:center;pointer-events:none}
 .toc-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:64px;min-height:64px;max-height:64px;padding:3px 8px;border:1px solid #ded5e5;border-radius:10px;background:#fffdfa;box-shadow:0 2px 0 #e7e0d9;overflow:hidden}
 .toc-entry img{display:block;flex:1 1 50%;width:100%;height:50%;min-height:0;object-fit:contain;pointer-events:none}
 .toc-entry:active{transform:scale(.985);box-shadow:0 1px 0 #e7e0d9}
