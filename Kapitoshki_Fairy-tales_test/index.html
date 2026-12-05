@@ -73,15 +73,32 @@ button:disabled{opacity:.3;cursor:default}
  .audio-controls{gap:6px}
  button{height:40px;width:40px}
 }
+
+/* Боковое меню разделов */
+#menuButton{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top));left:max(10px,calc((100vw - 460px)/2));width:42px;height:42px;border:1px solid #ffffff30;border-radius:13px;background:#302843eF;color:#fff;font-size:23px;box-shadow:0 3px 0 #171322;cursor:pointer}
+#sidebarShade{position:fixed;inset:0;z-index:29;background:#080611a8;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
+#sidebarShade.open{opacity:1;visibility:visible}
+#sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:min(82vw,320px);padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#29233d,#171522);border-right:1px solid #ffffff24;box-shadow:12px 0 35px #0008;transform:translateX(-105%);transition:transform .24s ease;display:flex;flex-direction:column;gap:14px}
+#sidebar.open{transform:translateX(0)}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;border-bottom:1px solid #ffffff20;font-size:19px;font-weight:800}
+#closeSidebar{width:36px;height:36px;font-size:24px;border-radius:11px}
+#folderMenu{display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain}
+.folder-item{width:100%;height:auto;min-height:46px;padding:10px 12px;text-align:left;border-radius:12px;background:#3a3152;box-shadow:none;font-size:15px;font-weight:650;line-height:1.3}
+.folder-item.active{background:#78639f;box-shadow:inset 0 0 0 1px #c9b8ef}
+#developmentPage{display:none;max-width:330px;padding:30px 24px;text-align:center;color:#fff;font-size:23px;font-weight:750;line-height:1.45}
+#developmentPage.visible{display:block}
+@media(min-width:600px){#menuButton{left:calc(50% - 220px)}}
+
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.4</small>
+  <small class="loader-version">v1.5</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
-<main class="stage"><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
+<button id="menuButton" type="button" aria-label="Открыть меню" title="Разделы">☰</button><div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><span>Разделы</span><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
+<main class="stage"><div id="developmentPage"></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
 <footer class="controls">
   <div class="audio-progress-row" id="audioProgressRow" hidden>
     <span id="audioCurrentTime" class="audio-time">0:00</span>
@@ -112,108 +129,95 @@ button:disabled{opacity:.3;cursor:default}
 <script>
 (() => {
   'use strict';
-  // Страницы хранятся в тематических папках, но показываются одной лентой:
-  // сначала pages/01..02, затем папки 03, 04, 05, 06,
-  // после них — страницы из корня начиная с 07.
+  // Каждый раздел определяется папкой pages/NN и её folder.json.
   const extensions = ['jpeg', 'jpg', 'png'];
-  const pages = [];
-  let current = 0;
 
-  const picture = document.getElementById('picture');
-  const pictureUp = document.getElementById('pictureUp');
-  const pictureDown = document.getElementById('pictureDown');
-  const pageCanvas = document.getElementById('pageCanvas');
-  const pictureFrame = document.getElementById('pictureFrame');
-  const loader = document.getElementById('loader');
-  const player = document.getElementById('audioPlayer');
-  const downloadAudio = document.getElementById('downloadAudio');
-  const playAudio = document.getElementById('playAudio');
-  const audioProgress = document.getElementById('audioProgress');
-  const audioProgressRow = document.getElementById('audioProgressRow');
-  const audioCurrentTime = document.getElementById('audioCurrentTime');
-  const audioDuration = document.getElementById('audioDuration');
-  const showTranscript = document.getElementById('showTranscript');
-  const transcriptModal = document.getElementById('transcriptModal');
-  const transcriptText = document.getElementById('transcriptText');
-  const closeTranscript = document.getElementById('closeTranscript');
-  const decreaseTranscriptFont = document.getElementById('decreaseTranscriptFont');
-  const increaseTranscriptFont = document.getElementById('increaseTranscriptFont');
-  let transcriptFontSize = 24;
-  const audioControls = document.getElementById('audioControls');
-  const previous = document.getElementById('previous');
-  const next = document.getElementById('next');
-  const pad = n => String(n).padStart(2, '0');
-  const loaderFill = document.getElementById('loaderFill');
-  let loaderFinishScheduled = false;
-  let pageRequestId = 0;
-  let transcriptContent = null;
-  let transcriptScrollPosition = 0;
-
-  function resetTranscriptScroll() {
-    transcriptScrollPosition = 0;
-    transcriptText.scrollTop = 0;
-    transcriptText.scrollTo(0, 0);
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarShade.classList.remove('open');
   }
-
-  function restoreTranscriptScroll() {
-    const savedPosition = transcriptScrollPosition;
-    requestAnimationFrame(() => {
-      transcriptText.scrollTop = savedPosition;
-      transcriptText.scrollTo(0, savedPosition);
-    });
+  function openSidebar() {
+    sidebar.classList.add('open');
+    sidebarShade.classList.add('open');
   }
+  menuButton.addEventListener('click', openSidebar);
+  closeSidebarButton.addEventListener('click', closeSidebar);
+  sidebarShade.addEventListener('click', closeSidebar);
 
-  function setLoadingProgress(value) {
-    if (loaderFinishScheduled) return;
-    loaderFill.style.width = Math.max(0, Math.min(100, value)) + '%';
-  }
-
-  function finishLoading() {
-    if (loaderFinishScheduled) return;
-    loaderFinishScheduled = true;
-    loaderFill.style.width = '100%';
-    loader.hidden = true;
-  }
-
-  function findImage(directory, number) {
-    return new Promise(resolve => {
-      let extIndex = 0;
-      const tryNext = () => {
-        if (extIndex >= extensions.length) { resolve(null); return; }
-        const path = 'pages/' + directory + pad(number) + '.' + extensions[extIndex++];
-        const probe = new Image();
-        probe.onload = () => resolve(path);
-        probe.onerror = tryNext;
-        probe.src = path;
-      };
-      tryNext();
-    });
-  }
-
-  async function scanGroup(directory, firstNumber, stopAtGap = true) {
-    for (let number = firstNumber; number <= 999; number++) {
-      const path = await findImage(directory, number);
-      if (!path) {
-        if (stopAtGap) break;
-        continue;
+  async function discoverFolders() {
+    const found = [];
+    // Имена папок нумеруются последовательно: 01, 02, 03...
+    for (let number = 1; number <= 99; number++) {
+      const id = pad(number);
+      try {
+        const response = await fetch('pages/' + id + '/folder.json', { cache: 'no-cache' });
+        if (!response.ok) break;
+        const data = await response.json();
+        if (data && typeof data.name === 'string' && data.name.trim()) {
+          found.push({ id, name: data.name.trim() });
+        }
+      } catch (_) {
+        break;
       }
-      pages.push({ directory, number, image: path });
     }
-  }
-
-  async function discoverPages() {
-    const groups = [['', 1], ['03/', 1], ['04/', 1], ['05/', 1], ['06/', 1], ['', 7]];
-    for (let i = 0; i < groups.length; i++) {
-      await scanGroup(groups[i][0], groups[i][1], true);
-      setLoadingProgress((i + 1) / groups.length * 45);
-    }
-    if (!pages.length) {
-      picture.alt = 'В папке pages не найдены картинки';
+    folders = found;
+    renderFolderMenu();
+    if (!folders.length) {
+      developmentPage.textContent = 'Разделы пока не найдены';
+      developmentPage.classList.add('visible');
+      pageCanvas.style.display = 'none';
       previous.hidden = next.hidden = true;
-      loader.innerHTML = '<div>В папке pages не найдены картинки</div>';
+      finishLoading();
       return;
     }
-    await showPage(0, true);
+    const home = folders.find(folder => folder.name === 'Главная') || folders[0];
+    await selectFolder(home.id, true);
+  }
+
+  function renderFolderMenu() {
+    folderMenu.innerHTML = '';
+    folders.forEach(folder => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'folder-item' + (folder.id === activeFolder ? ' active' : '');
+      button.textContent = folder.name;
+      button.addEventListener('click', () => selectFolder(folder.id));
+      folderMenu.appendChild(button);
+    });
+  }
+
+  async function scanFolder(folderId) {
+    const result = [];
+    for (let number = 1; number <= 999; number++) {
+      const path = await findImage(folderId + '/', number);
+      if (!path) break;
+      result.push({ directory: folderId + '/', number, image: path });
+    }
+    return result;
+  }
+
+  async function selectFolder(folderId, initial = false) {
+    activeFolder = folderId;
+    current = 0;
+    renderFolderMenu();
+    closeSidebar();
+    pages = await scanFolder(folderId);
+    if (!pages.length) {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = true;
+      showTranscript.hidden = downloadAudio.hidden = true;
+      pictureFrame.style.display = 'none';
+      developmentPage.textContent = 'Этот раздел ещё в разработке';
+      developmentPage.classList.add('visible');
+      previous.hidden = next.hidden = true;
+      if (initial) finishLoading();
+      return;
+    }
+    developmentPage.classList.remove('visible');
+    pictureFrame.style.display = '';
+    await showPage(0, initial);
   }
 
   function preloadImage(path, onSettled) {
@@ -442,7 +446,7 @@ button:disabled{opacity:.3;cursor:default}
   document.addEventListener('selectstart', event => event.preventDefault());
   document.addEventListener('dragstart', event => event.preventDefault());
 
-  discoverPages();
+  discoverFolders();
 })();
 </script>
 </body>
