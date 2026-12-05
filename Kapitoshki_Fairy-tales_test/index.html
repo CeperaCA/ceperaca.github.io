@@ -143,12 +143,16 @@ button:disabled{opacity:.3;cursor:default}
 #tocButton{display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
 #tocButton svg{display:block;position:relative;flex:0 0 30px;width:30px;height:30px;margin:auto;transform:none}
 @media(max-width:380px){#tocButton svg{flex-basis:29px;width:29px;height:29px;margin:auto}}
+
+/* В компактном значке оглавления уменьшаем сам полукруг, сохраняя центрирование */
+#tocButton svg{width:23px;height:23px;min-width:23px;min-height:23px;flex:0 0 23px;margin:auto}
+@media(max-width:380px){#tocButton svg{width:22px;height:22px;min-width:22px;min-height:22px;flex-basis:22px;margin:auto}}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.19</small>
+  <small class="loader-version">v1.20</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -418,7 +422,7 @@ button:disabled{opacity:.3;cursor:default}
 
   async function showPage(index, initial = false) {
     tocMode = false;
-    tocButton.hidden = !tocEntries.length;
+    tocButton.hidden = !(tocEntries.length && current > 0);
     tocPage.hidden = true;
     pageCanvas.style.display = '';
     pictureFrame.style.visibility = 'hidden';
