@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171522">
+<link rel="icon" type="image/png" sizes="64x64" href="resources/icon.png">
+<link rel="shortcut icon" type="image/png" href="resources/icon.png">
+<link rel="apple-touch-icon" href="resources/icon.png">
+<title>Капитошки: В гостях у сказки</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;background:#171522;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column;touch-action:pan-y}
+.stage{flex:1 1 0;min-height:0;min-width:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ padding:max(8px,env(safe-area-inset-top)) 8px 6px}
+#pageCanvas{position:relative;display:flex;flex:0 0 100%;align-items:center;justify-content:center;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden}
+#picture{display:block;flex:none;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;
+ pointer-events:none;user-select:none;-webkit-user-drag:none}
+.page-overlay{position:absolute;left:50%;width:auto;height:auto;max-width:85%;max-height:24%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:translateX(-50%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.42))}
+#pictureUp{top:0;bottom:auto}
+#pictureDown{bottom:0;top:auto}
+#loader{position:fixed;inset:0 auto 0 50%;transform:translateX(-50%);width:100%;max-width:480px;box-sizing:border-box;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:hidden;padding:max(2vh,14px) max(20px,env(safe-area-inset-right)) max(3vh,18px) max(20px,env(safe-area-inset-left));background:#17254f url('resources/background.png') center center / cover no-repeat;color:#fff;font-size:17px}
+#loader[hidden]{display:none}
+#loader:before,#loader:after{display:none}
+#loaderLogo{position:relative;z-index:2;display:block;width:min(76%,340px);max-height:46vh;object-fit:contain;filter:drop-shadow(0 14px 22px #10142b66);flex:0 1 auto;margin:0 auto}
+.loader-caption{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;margin:auto auto 1vh;flex:none;width:100%}
+.loader-caption span{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:transparent;font-size:clamp(17px,4vw,22px);font-weight:900;letter-spacing:.025em;color:#ffeb00;text-align:center;white-space:nowrap}
+.loader-version{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:2;font-size:12px;letter-spacing:.04em;color:#ffffffd9;text-shadow:0 1px 3px #001c56}.loader-track{width:100%;height:clamp(28px,5.5vh,42px);padding:4px;border:4px solid #ffc84b;border-radius:999px;background:linear-gradient(180deg,#073b83,#061c55);overflow:hidden;box-shadow:0 3px 0 #a85b13,0 5px 15px #00183f99,inset 0 2px 5px #00143c}
+.loader-fill{display:block;width:0;height:100%;border-radius:999px;background:linear-gradient(180deg,#8ffaff 0%,#24d9ff 38%,#00a9f4 72%,#0878dc 100%);box-shadow:inset 0 2px 3px #ffffffd9,inset 0 -2px 3px #0066bd;transition:width .12s linear}
+@media(orientation:landscape){#loader{padding:10px 18px;gap:6px}#loaderLogo{width:min(58%,260px);max-height:42vh}.loader-caption{gap:8px;margin:0 auto}.loader-caption span{font-size:clamp(15px,2.4vw,19px)}.loader-track{height:24px;width:96%}}
+@media(min-width:600px){.stage{padding:10px 14px 8px}.controls{padding-left:0;padding-right:0}.navigation{min-height:54px}.audio-progress-row{padding:0 16px}}
+.transcript-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:#090714d9}
+.transcript-modal[hidden]{display:none}
+.transcript-dialog{width:min(100%,460px);height:min(76vh,640px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #8271aa;border-radius:20px;background:#211c34;box-shadow:0 16px 50px #0009}
+.transcript-header{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 10px 8px 14px;border-bottom:1px solid #ffffff24}
+.transcript-header button{font-size:27px;line-height:1}
+.transcript-font-controls{display:flex;align-items:center;gap:7px;margin-right:auto}
+.transcript-font-controls button{width:36px;height:34px;border-radius:10px;font-size:16px;font-weight:800;background:#51446f;color:#fff}
+.transcript-font-controls button:active{transform:scale(.96)}
+.transcript-text{display:block;flex:1 1 0;min-height:0;height:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;overflow-anchor:none;padding:14px 20px 20px;font-size:clamp(19px,5vw,24px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+
+.controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#171522}
+#audioPlayer{display:none}
+#audioPlayer[hidden],#downloadAudio[hidden],#playAudio[hidden],#audioProgress[hidden],#audioProgressRow[hidden]{display:none}
+.audio-progress-row{display:flex;align-items:center;width:100%;min-height:22px;padding:0 12px;gap:9px}
+#audioProgressRow[hidden]{display:flex!important;visibility:hidden}
+#audioProgressRow[hidden] *{visibility:hidden}
+.audio-time{flex:0 0 38px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:#ddd}
+#audioProgress{display:block;flex:1;min-width:0;width:100%;height:6px;accent-color:#a995d8;cursor:pointer}
+.navigation{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;padding:0 10px;min-height:48px}
+.audio-controls{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.audio-controls[hidden]{display:none}
+#playAudio,#downloadAudio,#showTranscript{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;
+ border:0;border-radius:13px;background:#51446f;color:#fff;text-decoration:none;font-size:21px;font-weight:700;
+ box-shadow:0 3px 0 #302843;cursor:pointer}
+#playAudio:active,#downloadAudio:active,#showTranscript:active{transform:translateY(2px);box-shadow:0 1px 0 #302843}
+
+button{border:0;color:#fff;background:#51446f;border-radius:14px;width:44px;height:44px;
+ font-size:29px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #302843;flex:none}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #302843}
+button:disabled{opacity:.3;cursor:default}
+@media(orientation:landscape){
+ .controls{padding-top:4px;gap:5px}
+ #playAudio,#downloadAudio,#showTranscript{height:40px;width:40px}
+ .audio-time{flex-basis:34px;font-size:11px}
+ .audio-controls{gap:6px}
+ button{height:40px;width:40px}
+}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="loader" role="status" aria-live="polite">
+  <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
+  <small class="loader-version">v1.0</small>
+  <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
+</div>
+<main class="stage"><div id="pageCanvas"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></main>
+<footer class="controls">
+  <div class="audio-progress-row" id="audioProgressRow" hidden>
+    <span id="audioCurrentTime" class="audio-time">0:00</span>
+    <input id="audioProgress" type="range" min="0" max="1000" value="0" hidden aria-label="Позиция воспроизведения">
+    <span id="audioDuration" class="audio-time">0:00</span>
+  </div>
+  <audio id="audioPlayer" preload="metadata"></audio>
+  <div class="navigation">
+    <button id="previous" type="button" aria-label="Предыдущая картинка">‹</button>
+    <div class="audio-controls" id="audioControls" hidden>
+      <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
+      <button id="playAudio" type="button" aria-label="Воспроизвести" title="Воспроизвести">▶</button>
+      <a id="downloadAudio" href="#" download aria-label="Скачать аудиофайл" title="Скачать аудиофайл">
+        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>
+        </svg>
+      </a>
+    </div>
+    <button id="next" type="button" aria-label="Следующая картинка">›</button>
+  </div>
+</footer>
+<div id="transcriptModal" class="transcript-modal" hidden role="dialog" aria-modal="true" aria-label="Текст аудио">
+  <div class="transcript-dialog">
+    <div class="transcript-header"><div class="transcript-font-controls"><button id="decreaseTranscriptFont" type="button" aria-label="Уменьшить шрифт" title="Уменьшить шрифт">A−</button><button id="increaseTranscriptFont" type="button" aria-label="Увеличить шрифт" title="Увеличить шрифт">A+</button></div><button id="closeTranscript" type="button" aria-label="Закрыть">×</button></div>
+    <div id="transcriptText" class="transcript-text">Загрузка текста...</div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  // Страницы хранятся в тематических папках, но показываются одной лентой:
+  // сначала pages/01..02, затем папки 03, 04, 05, 06,
+  // после них — страницы из корня начиная с 07.
+  const extensions = ['jpeg', 'jpg', 'png'];
+  const pages = [];
+  let current = 0;
+
+  const picture = document.getElementById('picture');
+  const pictureUp = document.getElementById('pictureUp');
+  const pictureDown = document.getElementById('pictureDown');
+  const loader = document.getElementById('loader');
+  const player = document.getElementById('audioPlayer');
+  const downloadAudio = document.getElementById('downloadAudio');
+  const playAudio = document.getElementById('playAudio');
+  const audioProgress = document.getElementById('audioProgress');
+  const audioProgressRow = document.getElementById('audioProgressRow');
+  const audioCurrentTime = document.getElementById('audioCurrentTime');
+  const audioDuration = document.getElementById('audioDuration');
+  const showTranscript = document.getElementById('showTranscript');
+  const transcriptModal = document.getElementById('transcriptModal');
+  const transcriptText = document.getElementById('transcriptText');
+  const closeTranscript = document.getElementById('closeTranscript');
+  const decreaseTranscriptFont = document.getElementById('decreaseTranscriptFont');
+  const increaseTranscriptFont = document.getElementById('increaseTranscriptFont');
+  let transcriptFontSize = 24;
+  const audioControls = document.getElementById('audioControls');
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  const pad = n => String(n).padStart(2, '0');
+  const loaderFill = document.getElementById('loaderFill');
+  let loaderFinishScheduled = false;
+  let pageRequestId = 0;
+  let transcriptContent = null;
+  let transcriptScrollPosition = 0;
+
+  function resetTranscriptScroll() {
+    transcriptScrollPosition = 0;
+    transcriptText.scrollTop = 0;
+    transcriptText.scrollTo(0, 0);
+  }
+
+  function restoreTranscriptScroll() {
+    const savedPosition = transcriptScrollPosition;
+    requestAnimationFrame(() => {
+      transcriptText.scrollTop = savedPosition;
+      transcriptText.scrollTo(0, savedPosition);
+    });
+  }
+
+  function setLoadingProgress(value) {
+    if (loaderFinishScheduled) return;
+    loaderFill.style.width = Math.max(0, Math.min(100, value)) + '%';
+  }
+
+  function finishLoading() {
+    if (loaderFinishScheduled) return;
+    loaderFinishScheduled = true;
+    loaderFill.style.width = '100%';
+    loader.hidden = true;
+  }
+
+  function findImage(directory, number) {
+    return new Promise(resolve => {
+      let extIndex = 0;
+      const tryNext = () => {
+        if (extIndex >= extensions.length) { resolve(null); return; }
+        const path = 'pages/' + directory + pad(number) + '.' + extensions[extIndex++];
+        const probe = new Image();
+        probe.onload = () => resolve(path);
+        probe.onerror = tryNext;
+        probe.src = path;
+      };
+      tryNext();
+    });
+  }
+
+  async function scanGroup(directory, firstNumber, stopAtGap = true) {
+    for (let number = firstNumber; number <= 999; number++) {
+      const path = await findImage(directory, number);
+      if (!path) {
+        if (stopAtGap) break;
+        continue;
+      }
+      pages.push({ directory, number, image: path });
+    }
+  }
+
+  async function discoverPages() {
+    const groups = [['', 1], ['03/', 1], ['04/', 1], ['05/', 1], ['06/', 1], ['', 7]];
+    for (let i = 0; i < groups.length; i++) {
+      await scanGroup(groups[i][0], groups[i][1], true);
+      setLoadingProgress((i + 1) / groups.length * 45);
+    }
+    if (!pages.length) {
+      picture.alt = 'В папке pages не найдены картинки';
+      previous.hidden = next.hidden = true;
+      loader.innerHTML = '<div>В папке pages не найдены картинки</div>';
+      return;
+    }
+    await showPage(0, true);
+  }
+
+  function preloadImage(path, onSettled) {
+    return new Promise(resolve => {
+      const image = new Image();
+      const done = value => {
+        if (onSettled) onSettled();
+        resolve(value);
+      };
+      image.onload = () => done(path);
+      image.onerror = () => done(null);
+      image.src = path;
+    });
+  }
+
+  async function showPage(index, initial = false) {
+    current = Math.max(0, Math.min(pages.length - 1, index));
+
+    // Смена страницы завершает состояние предыдущего текста.
+    // Закрываем окно и очищаем прокручиваемый элемент до любых асинхронных запросов.
+    transcriptModal.hidden = true;
+    resetTranscriptScroll();
+    transcriptText.textContent = '';
+    transcriptContent = null;
+
+    const requestId = ++pageRequestId;
+    const page = pages[current];
+    const stem = 'pages/' + page.directory + pad(page.number);
+    let loadedLayers = 0;
+    const layerSettled = () => {
+      loadedLayers++;
+      if (initial) setLoadingProgress(45 + loadedLayers / 3 * 50);
+    };
+    const [mainReady, upReady, downReady] = await Promise.all([
+      preloadImage(page.image, layerSettled),
+      preloadImage(stem + '_up.png', layerSettled),
+      preloadImage(stem + '_down.png', layerSettled)
+    ]);
+    if (requestId !== pageRequestId) return;
+    if (!mainReady) { picture.alt = 'Не удалось загрузить страницу'; return; }
+
+    picture.src = mainReady;
+    pictureUp.hidden = !upReady;
+    pictureDown.hidden = !downReady;
+    if (upReady) pictureUp.src = upReady; else pictureUp.removeAttribute('src');
+    if (downReady) pictureDown.src = downReady; else pictureDown.removeAttribute('src');
+
+    if (initial) {
+      // Не скрываем экран загрузки, пока CSS-анимация не доведёт полосу до 100%.
+      const completeVisualFill = () => {
+        if (requestId === pageRequestId) finishLoading();
+      };
+      loaderFill.addEventListener('transitionend', completeVisualFill, { once: true });
+      setLoadingProgress(100);
+      // Резервный вариант для браузеров, где transitionend не срабатывает.
+      setTimeout(completeVisualFill, 260);
+    }
+
+    previous.hidden = current === 0;
+    next.hidden = current === pages.length - 1;
+    next.style.marginLeft = current === 0 ? 'auto' : '';
+    previous.style.marginRight = current === pages.length - 1 ? 'auto' : '';
+
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = true;
+    playAudio.textContent = '▶';
+    playAudio.setAttribute('aria-label', 'Воспроизвести');
+    audioProgress.value = 0;
+    audioCurrentTime.textContent = '0:00';
+    audioDuration.textContent = '0:00';
+    showTranscript.hidden = true;
+    downloadAudio.hidden = true;
+    downloadAudio.removeAttribute('href');
+
+    const textPath = stem + '.txt';
+    fetch(textPath, { cache: 'no-cache' }).then(response => {
+      if (!response.ok) throw new Error('not found');
+      return response.text();
+    }).then(text => {
+      if (requestId !== pageRequestId) return;
+      const cleanText = text.trim();
+      if (cleanText) {
+        transcriptContent = cleanText;
+        transcriptText.textContent = cleanText;
+        resetTranscriptScroll();
+        requestAnimationFrame(() => {
+          if (requestId === pageRequestId) resetTranscriptScroll();
+        });
+        showTranscript.hidden = false;
+      }
+    }).catch(() => {
+      if (requestId === pageRequestId) {
+        transcriptContent = null;
+        showTranscript.hidden = true;
+      }
+    });
+
+    const audioPath = stem + '.mp3';
+    // Сначала проверяем наличие файла, чтобы элементы плеера не мелькали
+    // на страницах без аудио. После подтверждения показываем их сразу.
+    fetch(audioPath, { method: 'HEAD', cache: 'no-cache' }).then(response => {
+      if (requestId !== pageRequestId) return;
+      if (!response.ok) throw new Error('audio not found');
+
+      audioControls.hidden = false;
+      audioProgressRow.hidden = false;
+      audioProgress.hidden = false;
+      downloadAudio.href = audioPath;
+      downloadAudio.download = pad(page.number) + '.mp3';
+      downloadAudio.hidden = false;
+
+      player.onerror = () => {
+        if (requestId !== pageRequestId) return;
+        player.pause(); player.removeAttribute('src'); player.load();
+        audioControls.hidden = true;
+        audioProgress.hidden = true;
+        audioProgressRow.hidden = true;
+        downloadAudio.hidden = true;
+        downloadAudio.removeAttribute('href');
+      };
+      player.onloadedmetadata = () => {
+        if (requestId !== pageRequestId) return;
+        updateAudioTime();
+      };
+      player.src = audioPath;
+      player.load();
+    }).catch(() => {
+      if (requestId !== pageRequestId) return;
+      audioControls.hidden = true;
+      audioProgress.hidden = true;
+      audioProgressRow.hidden = true;
+      downloadAudio.hidden = true;
+      downloadAudio.removeAttribute('href');
+    });
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return '0:00';
+    const value = Math.floor(seconds);
+    return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+  }
+
+  function updateAudioTime() {
+    audioCurrentTime.textContent = formatTime(player.currentTime);
+    audioDuration.textContent = formatTime(player.duration);
+    if (Number.isFinite(player.duration) && player.duration > 0) {
+      audioProgress.value = String(Math.round(player.currentTime / player.duration * 1000));
+    }
+  }
+
+  transcriptText.addEventListener('scroll', () => {
+    if (!transcriptModal.hidden) transcriptScrollPosition = transcriptText.scrollTop;
+  }, { passive: true });
+
+  showTranscript.addEventListener('click', () => {
+    if (!transcriptContent) return;
+    transcriptModal.hidden = false;
+    restoreTranscriptScroll();
+  });
+
+  function applyTranscriptFontSize() {
+    transcriptText.style.setProperty('font-size', transcriptFontSize + 'px', 'important');
+  }
+  decreaseTranscriptFont.addEventListener('click', () => {
+    transcriptFontSize = Math.max(14, transcriptFontSize - 2);
+    applyTranscriptFontSize();
+  });
+  increaseTranscriptFont.addEventListener('click', () => {
+    transcriptFontSize = Math.min(40, transcriptFontSize + 2);
+    applyTranscriptFontSize();
+  });
+  applyTranscriptFontSize();
+  function closeTranscriptModal() {
+    transcriptScrollPosition = transcriptText.scrollTop;
+    transcriptModal.hidden = true;
+  }
+  closeTranscript.addEventListener('click', closeTranscriptModal);
+  transcriptModal.addEventListener('click', event => {
+    if (event.target === transcriptModal) closeTranscriptModal();
+  });
+
+  playAudio.addEventListener('click', () => {
+    if (player.paused) player.play().catch(() => {});
+    else player.pause();
+  });
+  player.addEventListener('play', () => {
+    playAudio.textContent = 'Ⅱ';
+    playAudio.setAttribute('aria-label', 'Пауза');
+  });
+  player.addEventListener('pause', () => {
+    playAudio.textContent = '▶';
+    playAudio.setAttribute('aria-label', 'Воспроизвести');
+  });
+  player.addEventListener('timeupdate', updateAudioTime);
+  player.addEventListener('loadedmetadata', updateAudioTime);
+  audioProgress.addEventListener('input', () => {
+    if (Number.isFinite(player.duration) && player.duration > 0) {
+      player.currentTime = Number(audioProgress.value) / 1000 * player.duration;
+      updateAudioTime();
+    }
+  });
+
+  previous.addEventListener('click', () => showPage(current - 1));
+  next.addEventListener('click', () => showPage(current + 1));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') showPage(current - 1);
+    if (event.key === 'ArrowRight') showPage(current + 1);
+    if (event.key === 'Escape') closeTranscriptModal();
+  });
+  document.addEventListener('selectstart', event => event.preventDefault());
+  document.addEventListener('dragstart', event => event.preventDefault());
+
+  discoverPages();
+})();
+</script>
+</body>
+</html>
