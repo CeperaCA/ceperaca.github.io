@@ -24,10 +24,10 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 #loader{position:fixed;inset:0 auto 0 50%;transform:translateX(-50%);width:100%;max-width:480px;box-sizing:border-box;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:hidden;padding:max(2vh,14px) max(20px,env(safe-area-inset-right)) max(3vh,18px) max(20px,env(safe-area-inset-left));background:#17254f;color:#fff;font-size:17px}
 #loader[hidden]{display:none}
 #loader:before,#loader:after{content:'';position:absolute;inset:0;z-index:0;display:block;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none}
-#loader:before{background-image:url('resources/background_0.png');animation:loaderBackgroundA 2s ease-in-out infinite}
-#loader:after{background-image:url('resources/background_1.png');animation:loaderBackgroundB 2s ease-in-out infinite}
-@keyframes loaderBackgroundA{0%{opacity:0}15%,50%{opacity:1}65%,100%{opacity:0}}
-@keyframes loaderBackgroundB{0%,50%{opacity:0}65%,100%{opacity:1}}
+#loader:before{background-image:url('resources/background_0.png');animation:loaderBackgroundA 1.6s linear infinite}
+#loader:after{background-image:url('resources/background_1.png');animation:loaderBackgroundB 1.6s linear infinite}
+@keyframes loaderBackgroundA{0%,25%{opacity:1}50%,75%{opacity:0}100%{opacity:1}}
+@keyframes loaderBackgroundB{0%,25%{opacity:0}50%,75%{opacity:1}100%{opacity:0}}
 #loaderLogo{position:relative;z-index:2;display:block;width:min(76%,340px);max-height:46vh;object-fit:contain;filter:drop-shadow(0 14px 22px #10142b66);flex:0 1 auto;margin:0 auto}
 .loader-caption{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;margin:auto auto 1vh;flex:none;width:100%}
 .loader-caption span{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:transparent;font-size:clamp(17px,4vw,22px);font-weight:900;letter-spacing:.025em;color:#ffeb00;text-align:center;white-space:nowrap}
@@ -87,7 +87,7 @@ button:disabled{opacity:.3;cursor:default}
 #sidebarShade.open{opacity:1;visibility:visible}
 #sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:min(82vw,320px);padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#29233d,#171522);border-right:1px solid #ffffff24;box-shadow:12px 0 35px #0008;transform:translateX(-105%);transition:transform .24s ease;display:flex;flex-direction:column;gap:14px}
 #sidebar.open{transform:translateX(0)}
-.sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;border-bottom:1px solid #ffffff20;font-size:19px;font-weight:800}
+.sidebar-heading{display:flex;align-items:center;justify-content:flex-end;padding:4px 2px 12px;border-bottom:1px solid #ffffff20;font-size:19px;font-weight:800}
 #closeSidebar{width:36px;height:36px;font-size:24px;border-radius:11px}
 #folderMenu{display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain}
 .folder-item{width:100%;height:auto;min-height:46px;padding:10px 12px;text-align:left;border-radius:12px;background:#3a3152;box-shadow:none;font-size:15px;font-weight:650;line-height:1.3}
@@ -101,7 +101,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.9</small>
+  <small class="loader-version">v1.10</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -211,18 +211,14 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   function findImage(directory, number) {
-    return new Promise(resolve => {
-      let extIndex = 0;
-      const tryNext = () => {
-        if (extIndex >= extensions.length) { resolve(null); return; }
-        const path = 'pages/' + directory + pad(number) + '.' + extensions[extIndex++];
-        const probe = new Image();
-        probe.onload = () => resolve(path);
-        probe.onerror = tryNext;
-        probe.src = path;
-      };
-      tryNext();
-    });
+    const checks = extensions.map(ext => new Promise(resolve => {
+      const path = 'pages/' + directory + pad(number) + '.' + ext;
+      const probe = new Image();
+      probe.onload = () => resolve(path);
+      probe.onerror = () => resolve(null);
+      probe.src = path;
+    }));
+    return Promise.all(checks).then(results => results.find(Boolean) || null);
   }
 
   async function scanGroup(directory, firstNumber, stopAtGap = true) {
@@ -291,19 +287,26 @@ button:disabled{opacity:.3;cursor:default}
     const result = [];
     tocEntries = [];
     const tocLoads = [];
-    for (let number = 1; number <= 999; number++) {
-      const imagePath = await findImage(folderId + '/', number);
-      if (!imagePath) break;
-      result.push({ directory: folderId + '/', number, image: imagePath });
-      if (number >= 2) {
-        tocLoads.push(preloadImage('pages/' + folderId + '/' + pad(number) + '_up.png').then(path => {
-          if (path) tocEntries.push({ number, image: path });
-        }));
+    const batchSize = 12;
+    for (let start = 1; start <= 999; start += batchSize) {
+      const numbers = Array.from({length: batchSize}, (_, i) => start + i);
+      const found = await Promise.all(numbers.map(number => findImage(folderId + '/', number)));
+      let gapFound = false;
+      for (let i = 0; i < found.length; i++) {
+        const number = start + i;
+        const imagePath = found[i];
+        if (!imagePath) { gapFound = true; break; }
+        result.push({ directory: folderId + '/', number, image: imagePath });
+        if (number >= 2) {
+          tocLoads.push(preloadImage('pages/' + folderId + '/' + pad(number) + '_up.png').then(path => {
+            if (path) tocEntries.push({ number, image: path });
+          }));
+        }
       }
-      setLoadingProgress(Math.min(80, 35 + number * 8));
+      setLoadingProgress(Math.min(80, 35 + result.length * 8));
+      if (gapFound) break;
     }
-    await Promise.all(tocLoads);
-    tocEntries.sort((a,b) => a.number-b.number);
+    Promise.all(tocLoads).then(() => tocEntries.sort((a,b) => a.number-b.number));
     return result;
   }
 
@@ -403,7 +406,7 @@ button:disabled{opacity:.3;cursor:default}
       setTimeout(completeVisualFill, 260);
     }
 
-    previous.disabled = current === 0 && !tocEntries.length;
+    previous.disabled = current === 0;
     next.disabled = current === pages.length - 1;
     previous.style.margin = '0';
     next.style.margin = '0';
