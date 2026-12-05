@@ -103,12 +103,34 @@ button:disabled{opacity:.3;cursor:default}
 #developmentPage.visible{display:block}
 @media(min-width:600px){#menuButton{left:auto}}
 
+
+/* Нижняя панель: единый размер и адаптивное размещение */
+.controls .navigation{display:flex;align-items:center;justify-content:space-between;gap:6px;box-sizing:border-box;width:100%;min-width:0;padding:0 6px}
+.controls .navigation-start{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
+.controls .navigation-start button,
+.controls .audio-controls button,
+.controls .audio-controls a,
+.controls .page-arrows button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;padding:0;line-height:1}
+.controls .audio-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;min-width:0;margin:0}
+.controls .page-arrows{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;min-width:0;margin-left:0}
+#tocButton{padding:0;line-height:0;overflow:visible}
+#tocButton svg{display:block;width:27px;height:27px;min-width:27px;min-height:27px;flex:none;overflow:visible}
+@media(max-width:380px){
+ .controls .navigation{gap:4px;padding-left:4px;padding-right:4px}
+ .controls .navigation-start{gap:4px}
+ .controls .navigation-start button,
+ .controls .audio-controls button,
+ .controls .audio-controls a,
+ .controls .page-arrows button{flex-basis:36px;width:36px;height:36px;min-width:36px;max-width:36px}
+ .controls .audio-controls,.controls .page-arrows{gap:4px}
+ #tocButton svg{width:26px;height:26px;min-width:26px;min-height:26px}
+}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.16</small>
+  <small class="loader-version">v1.17</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
