@@ -59,6 +59,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .page-arrows button:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 3px 0 #302843}
 #tocPage{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px}
 #tocPage[hidden]{display:none}
+.toc-heading{position:sticky;top:0;z-index:1;flex:none;padding:8px 4px 4px;text-align:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 4px #0008;background:#171522}
 .toc-entry{display:flex;align-items:center;justify-content:center;width:100%;height:64px;min-height:64px;max-height:64px;padding:4px 8px;border:2px solid #a995d8;border-radius:10px;background:#302843;box-shadow:0 2px 0 #171322;overflow:hidden}
 .toc-entry img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .toc-entry:active{transform:scale(.985);box-shadow:0 1px 0 #171322}
@@ -82,7 +83,9 @@ button:disabled{opacity:.3;cursor:default}
 }
 
 /* Боковое меню разделов */
-#menuButton{position:static;z-index:1;width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#51446f;color:#fff;font-size:25px;font-weight:600;box-shadow:0 3px 0 #302843;cursor:pointer}
+#menuButton,#tocButton{position:static;z-index:1;width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#51446f;color:#fff;font-size:25px;font-weight:600;box-shadow:0 3px 0 #302843;cursor:pointer}
+#tocButton{font-size:23px}
+#tocButton[hidden]{display:none}
 #sidebarShade{position:fixed;inset:0;z-index:29;background:#080611a8;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
 #sidebarShade.open{opacity:1;visibility:visible}
 #sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:min(82vw,320px);padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#29233d,#171522);border-right:1px solid #ffffff24;box-shadow:12px 0 35px #0008;transform:translateX(-105%);transition:transform .24s ease;display:flex;flex-direction:column;gap:14px}
@@ -101,11 +104,11 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.12</small>
+  <small class="loader-version">v1.13</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
-<main class="stage"><div id="developmentPage"></div><div id="tocPage" hidden aria-label="Оглавление"></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
+<main class="stage"><div id="developmentPage"></div><div id="tocPage" hidden aria-label="Оглавление"><div class="toc-heading">Оглавление</div></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
 <footer class="controls">
   <div class="audio-progress-row" id="audioProgressRow" hidden>
     <span id="audioCurrentTime" class="audio-time">0:00</span>
@@ -115,6 +118,7 @@ button:disabled{opacity:.3;cursor:default}
   <audio id="audioPlayer" preload="metadata"></audio>
   <div class="navigation">
     <button id="menuButton" type="button" aria-label="Открыть меню" title="Разделы">☰</button>
+    <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden>▤</button>
     <div class="audio-controls" id="audioControls" hidden>
       <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
       <button id="playAudio" type="button" aria-label="Воспроизвести" title="Воспроизвести">▶</button>
@@ -154,6 +158,7 @@ button:disabled{opacity:.3;cursor:default}
   const sidebar = document.getElementById('sidebar');
   const sidebarShade = document.getElementById('sidebarShade');
   const menuButton = document.getElementById('menuButton');
+  const tocButton = document.getElementById('tocButton');
   const closeSidebarButton = document.getElementById('closeSidebar');
   const pictureUp = document.getElementById('pictureUp');
   const pictureDown = document.getElementById('pictureDown');
@@ -241,6 +246,7 @@ button:disabled{opacity:.3;cursor:default}
     sidebarShade.classList.add('open');
   }
   menuButton.addEventListener('click', openSidebar);
+  tocButton.addEventListener('click', showToc);
   closeSidebarButton.addEventListener('click', closeSidebar);
   sidebarShade.addEventListener('click', closeSidebar);
 
@@ -298,15 +304,19 @@ button:disabled{opacity:.3;cursor:default}
         if (!imagePath) { gapFound = true; break; }
         result.push({ directory: folderId + '/', number, image: imagePath });
         if (number >= 2) {
-          tocLoads.push(preloadImage('pages/' + folderId + '/' + pad(number) + '_up.png').then(path => {
-            if (path) tocEntries.push({ number, image: path });
+          tocLoads.push(Promise.all([
+            preloadImage('pages/' + folderId + '/' + pad(number) + '_up.png'),
+            preloadImage('pages/' + folderId + '/' + pad(number) + '_down.png')
+          ]).then(([upPath, downPath]) => {
+            if (upPath) tocEntries.push({ number, image: upPath, downImage: downPath });
           }));
         }
       }
       setLoadingProgress(Math.min(80, 35 + result.length * 8));
       if (gapFound) break;
     }
-    Promise.all(tocLoads).then(() => tocEntries.sort((a,b) => a.number-b.number));
+    await Promise.all(tocLoads);
+    tocEntries.sort((a,b) => a.number-b.number);
     return result;
   }
 
@@ -319,6 +329,7 @@ button:disabled{opacity:.3;cursor:default}
     renderFolderMenu();
     closeSidebar();
     pages = await scanFolder(folderId);
+    tocButton.hidden = !tocEntries.length;
     if (!pages.length) {
       player.pause();
       player.removeAttribute('src');
@@ -585,6 +596,13 @@ button:disabled{opacity:.3;cursor:default}
       image.alt = '';
       image.draggable = false;
       button.appendChild(image);
+      if (entry.downImage) {
+        const downImage = document.createElement('img');
+        downImage.src = entry.downImage;
+        downImage.alt = '';
+        downImage.draggable = false;
+        button.appendChild(downImage);
+      }
       button.addEventListener('click', () => showPage(entry.number - 1));
       tocPage.appendChild(button);
     });
