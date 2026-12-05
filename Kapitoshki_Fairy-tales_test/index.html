@@ -152,7 +152,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.20</small>
+  <small class="loader-version">v1.21</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -167,7 +167,7 @@ button:disabled{opacity:.3;cursor:default}
   <div class="navigation">
     <div class="navigation-start">
       <button id="menuButton" type="button" aria-label="Открыть меню" title="Разделы">☰</button>
-      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h8a8 8 0 1 1-7.5 9"/></svg></button>
+      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h8a6 6 0 1 1-5.5 7"/></svg></button>
     </div>
     <div class="audio-controls" id="audioControls" hidden>
       <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
@@ -422,11 +422,11 @@ button:disabled{opacity:.3;cursor:default}
 
   async function showPage(index, initial = false) {
     tocMode = false;
+    current = Math.max(0, Math.min(pages.length - 1, index));
     tocButton.hidden = !(tocEntries.length && current > 0);
     tocPage.hidden = true;
     pageCanvas.style.display = '';
     pictureFrame.style.visibility = 'hidden';
-    current = Math.max(0, Math.min(pages.length - 1, index));
 
     // Смена страницы завершает состояние предыдущего текста.
     // Закрываем окно и очищаем прокручиваемый элемент до любых асинхронных запросов.
