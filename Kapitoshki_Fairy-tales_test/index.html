@@ -62,7 +62,7 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .page-arrows button:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 3px 0 #d5cadf}
 #tocPage{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px}
 #tocPage[hidden]{display:none}
-.alphabet-page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,2vw,12px);width:100%;height:100%;min-height:0;padding:clamp(6px,2vw,12px);align-items:center;justify-items:center}
+.alphabet-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,12px);width:100%;height:100%;min-height:0;padding:clamp(6px,2vw,12px);align-items:center;justify-items:center}
 .alphabet-page[hidden]{display:none}
 .letter-tile{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;box-sizing:border-box;width:100%;height:auto;min-height:0;max-width:100%;max-height:none;aspect-ratio:1 / 1;padding:0;border:2px solid #b9a9d8;border-radius:12px;background:linear-gradient(145deg,#51466d,#39334e);color:#fff;font-size:clamp(26px,8vw,48px);font-weight:800;line-height:1;box-shadow:0 3px 0 #292538}
 .letter-tile:active{background:#655681}
@@ -153,7 +153,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.36</small>
+  <small class="loader-version">v1.37</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
