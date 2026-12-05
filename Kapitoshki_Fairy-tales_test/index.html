@@ -62,6 +62,10 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .page-arrows button:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 3px 0 #d5cadf}
 #tocPage{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px}
 #tocPage[hidden]{display:none}
+.alphabet-page{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,12px);width:100%;height:100%;min-height:0;padding:clamp(6px,2vw,12px);align-items:center;justify-items:center}
+.alphabet-page[hidden]{display:none}
+.letter-tile{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;width:100%;max-width:100%;max-height:100%;aspect-ratio:1/1;padding:0;border:2px solid #b9a9d8;border-radius:12px;background:linear-gradient(145deg,#51466d,#39334e);color:#fff;font-size:clamp(26px,8vw,48px);font-weight:800;line-height:1;box-shadow:0 3px 0 #292538}
+.letter-tile:active{background:#655681}
 .toc-heading{position:sticky;top:0;z-index:1;flex:none;display:flex;align-items:center;justify-content:center;padding:8px 4px 4px;background:#343247}.toc-heading img{display:block;width:min(58%,220px);height:44px;object-fit:contain;object-position:center;pointer-events:none}
 .toc-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:64px;min-height:64px;max-height:64px;padding:3px 8px;border:1px solid #554e69;border-radius:10px;background:#403b54;box-shadow:0 2px 0 #292538;overflow:hidden}
 .toc-entry img{display:block;flex:1 1 50%;width:100%;height:50%;min-height:0;object-fit:contain;pointer-events:none}
@@ -149,11 +153,11 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.32</small>
+  <small class="loader-version">v1.33</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
-<main class="stage"><div id="developmentPage"></div><div id="tocPage" hidden aria-label="Оглавление"></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
+<main class="stage"><div id="developmentPage"></div><div id="tocPage" hidden aria-label="Оглавление"></div><div id="alphabetPage" class="alphabet-page" hidden aria-label="Русский алфавит"></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
 <footer class="controls">
   <div class="audio-progress-row" id="audioProgressRow" hidden>
     <span id="audioCurrentTime" class="audio-time">0:00</span>
@@ -197,10 +201,15 @@ button:disabled{opacity:.3;cursor:default}
   let current = 0;
   let tocEntries = [];
   let tocMode = false;
+  let alphabetMode = false;
+  let alphabetView = -1;
+  const alphabetLetters = Array.from('АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ');
+  const alphabetPageSize = 12;
 
   const picture = document.getElementById('picture');
   const developmentPage = document.getElementById('developmentPage');
   const tocPage = document.getElementById('tocPage');
+  const alphabetPage = document.getElementById('alphabetPage');
   const folderMenu = document.getElementById('folderMenu');
   const sidebar = document.getElementById('sidebar');
   const sidebarShade = document.getElementById('sidebarShade');
@@ -380,9 +389,19 @@ button:disabled{opacity:.3;cursor:default}
     renderFolderMenu();
     closeSidebar();
     pages = await scanFolder(folderId);
+    alphabetMode = folderId === '06';
+    alphabetView = -1;
+    alphabetPage.hidden = true;
     audioUpDisplayHeight = null;
-    audioUpHeightPromise = measureAudioUpHeight(folderId);
-    tocButton.hidden = !tocEntries.length;
+    audioUpHeightPromise = alphabetMode ? Promise.resolve() : measureAudioUpHeight(folderId);
+    tocButton.hidden = alphabetMode || !tocEntries.length;
+    if (alphabetMode && pages.length) {
+      pageCanvas.style.display = '';
+      pictureFrame.style.display = '';
+      developmentPage.classList.remove('visible');
+      await showPage(0, initial);
+      return;
+    }
     if (!pages.length) {
       player.pause();
       player.removeAttribute('src');
@@ -425,6 +444,8 @@ button:disabled{opacity:.3;cursor:default}
 
   async function showPage(index, initial = false) {
     tocMode = false;
+    alphabetView = -1;
+    alphabetPage.hidden = true;
     current = Math.max(0, Math.min(pages.length - 1, index));
     tocButton.hidden = !(tocEntries.length && current > 0);
     tocPage.hidden = true;
@@ -561,6 +582,107 @@ button:disabled{opacity:.3;cursor:default}
       downloadAudio.hidden = true;
       downloadAudio.removeAttribute('href');
     });
+  }
+
+  function showAlphabetPage(pageIndex) {
+    const maxPage = Math.ceil(alphabetLetters.length / alphabetPageSize) - 1;
+    alphabetView = Math.max(0, Math.min(maxPage, pageIndex));
+    ++pageRequestId;
+    tocMode = false;
+    tocPage.hidden = true;
+    pageCanvas.style.display = 'none';
+    developmentPage.classList.remove('visible');
+    alphabetPage.hidden = false;
+    alphabetPage.innerHTML = '';
+    transcriptModal.hidden = true;
+    resetTranscriptScroll();
+    transcriptContent = null;
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    audioControls.hidden = true;
+    audioProgress.hidden = true;
+    audioProgressRow.hidden = true;
+    showTranscript.hidden = true;
+    downloadAudio.hidden = true;
+    downloadAudio.removeAttribute('href');
+    audioCurrentTime.textContent = '0:00';
+    audioDuration.textContent = '0:00';
+    const start = alphabetView * alphabetPageSize;
+    const letters = alphabetLetters.slice(start, start + alphabetPageSize);
+    letters.forEach((letter, offset) => {
+      const letterIndex = start + offset;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'letter-tile';
+      button.textContent = letter;
+      button.setAttribute('aria-label', 'Буква ' + letter + ', воспроизвести запись');
+      button.addEventListener('click', () => playAlphabetAudio(letter, letterIndex));
+      alphabetPage.appendChild(button);
+    });
+    previous.disabled = alphabetView === 0;
+    next.disabled = alphabetView === maxPage;
+  }
+
+  async function playAlphabetAudio(letter, letterIndex) {
+    const requestId = ++pageRequestId;
+    const fileNumber = pad(letterIndex + 2);
+    const audioPath = 'pages/06/' + fileNumber + '.mp3';
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    audioControls.hidden = true;
+    audioProgress.hidden = true;
+    audioProgressRow.hidden = true;
+    showTranscript.hidden = true;
+    downloadAudio.hidden = true;
+    downloadAudio.removeAttribute('href');
+    try {
+      const response = await fetch(audioPath, { method: 'HEAD', cache: 'no-cache' });
+      if (requestId !== pageRequestId) return;
+      if (!response.ok) {
+        window.alert('Аудиозапись для буквы «' + letter + '» пока не добавлена. Ожидаемый файл: ' + fileNumber + '.mp3');
+        return;
+      }
+      audioControls.hidden = false;
+      audioProgressRow.hidden = false;
+      audioProgress.hidden = false;
+      downloadAudio.href = audioPath;
+      downloadAudio.download = fileNumber + '.mp3';
+      downloadAudio.hidden = false;
+      player.onerror = () => {
+        if (requestId !== pageRequestId) return;
+        player.pause();
+        audioControls.hidden = true;
+        audioProgress.hidden = true;
+        audioProgressRow.hidden = true;
+        downloadAudio.hidden = true;
+      };
+      player.src = audioPath;
+      player.load();
+      player.play().catch(() => {});
+      fetch('pages/06/' + fileNumber + '.txt', { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error('no transcript'); return r.text(); })
+        .then(value => {
+          if (requestId !== pageRequestId) return;
+          const clean = value.trim();
+          if (!clean) return;
+          transcriptContent = clean;
+          transcriptText.textContent = clean;
+          resetTranscriptScroll();
+          showTranscript.hidden = false;
+        })
+        .catch(() => {
+          if (requestId === pageRequestId) {
+            transcriptContent = null;
+            showTranscript.hidden = true;
+          }
+        });
+    } catch (_) {
+      if (requestId === pageRequestId) {
+        window.alert('Не удалось проверить аудиозапись для буквы «' + letter + '».');
+      }
+    }
   }
 
   function loadImageInfo(path) {
@@ -736,18 +858,28 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   previous.addEventListener('click', () => {
+    if (alphabetMode) {
+      if (alphabetView === 0) showPage(0);
+      else if (alphabetView > 0) showAlphabetPage(alphabetView - 1);
+      return;
+    }
     if (tocMode) showPage(0);
     else if (current === 1 && tocEntries.length) showToc();
     else showPage(current - 1);
   });
   next.addEventListener('click', () => {
+    if (alphabetMode) {
+      if (alphabetView === -1) showAlphabetPage(0);
+      else showAlphabetPage(alphabetView + 1);
+      return;
+    }
     if (tocMode) showPage(1);
     else if (current === 0 && tocEntries.length) showToc();
     else showPage(current + 1);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') { if (tocMode) showPage(0); else if (current === 1 && tocEntries.length) showToc(); else showPage(current - 1); }
-    if (event.key === 'ArrowRight') { if (tocMode) showPage(1); else if (current === 0 && tocEntries.length) showToc(); else showPage(current + 1); }
+    if (event.key === 'ArrowLeft') { if (alphabetMode) { if (alphabetView === 0) showPage(0); else if (alphabetView > 0) showAlphabetPage(alphabetView - 1); } else if (tocMode) showPage(0); else if (current === 1 && tocEntries.length) showToc(); else showPage(current - 1); }
+    if (event.key === 'ArrowRight') { if (alphabetMode) { if (alphabetView === -1) showAlphabetPage(0); else showAlphabetPage(alphabetView + 1); } else if (tocMode) showPage(1); else if (current === 0 && tocEntries.length) showToc(); else showPage(current + 1); }
     if (event.key === 'Escape') closeTranscriptModal();
   });
   document.addEventListener('selectstart', event => event.preventDefault());
