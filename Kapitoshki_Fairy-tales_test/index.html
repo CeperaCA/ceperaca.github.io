@@ -88,7 +88,7 @@ button:disabled{opacity:.3;cursor:default}
 
 /* Боковое меню разделов */
 #menuButton,#tocButton{position:static;z-index:1;width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#51446f;color:#fff;font-size:25px;font-weight:600;box-shadow:0 3px 0 #302843;cursor:pointer}
-#tocButton{font-size:23px}
+#tocButton{display:flex;align-items:center;justify-content:center;padding:0}\n#tocButton svg{display:block;flex:none}
 #tocButton[hidden]{display:none}
 #sidebarShade{position:fixed;inset:0;z-index:29;background:#080611a8;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
 #sidebarShade.open{opacity:1;visibility:visible}
@@ -96,7 +96,7 @@ button:disabled{opacity:.3;cursor:default}
 #sidebar.open{transform:translateX(0)}
 .sidebar-heading{display:flex;align-items:center;justify-content:flex-end;padding:4px 2px 12px;border-bottom:1px solid #ffffff20;font-size:19px;font-weight:800}
 #closeSidebar{width:36px;height:36px;font-size:24px;border-radius:11px}
-#folderMenu{display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain}
+#folderMenu{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:7px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px}\n.folder-item{box-sizing:border-box;display:flex;flex:0 0 46px;align-items:center;height:46px;min-height:46px;max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-item{width:100%;height:auto;min-height:46px;padding:10px 12px;text-align:left;border-radius:12px;background:#3a3152;box-shadow:none;font-size:15px;font-weight:650;line-height:1.3}
 .folder-item.active{background:#78639f;box-shadow:inset 0 0 0 1px #c9b8ef}
 #developmentPage{display:none;max-width:330px;padding:30px 24px;text-align:center;color:#fff;font-size:23px;font-weight:750;line-height:1.45}
@@ -108,7 +108,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.14</small>
+  <small class="loader-version">v1.15</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -123,7 +123,7 @@ button:disabled{opacity:.3;cursor:default}
   <div class="navigation">
     <div class="navigation-start">
       <button id="menuButton" type="button" aria-label="Открыть меню" title="Разделы">☰</button>
-      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden>‹</button>
+      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h8a8 8 0 1 1-7.5 9"/></svg></button>
     </div>
     <div class="audio-controls" id="audioControls" hidden>
       <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
