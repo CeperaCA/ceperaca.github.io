@@ -153,7 +153,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.38</small>
+  <small class="loader-version">v1.39</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -501,7 +501,7 @@ button:disabled{opacity:.3;cursor:default}
     }
 
     previous.disabled = current === 0;
-    next.disabled = current === pages.length - 1;
+    next.disabled = alphabetMode ? false : current === pages.length - 1;
     previous.style.margin = '0';
     next.style.margin = '0';
 
