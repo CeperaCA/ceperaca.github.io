@@ -153,7 +153,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.40</small>
+  <small class="loader-version">v1.41</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -307,12 +307,15 @@ button:disabled{opacity:.3;cursor:default}
   }
   menuButton.addEventListener('click', openSidebar);
   tocButton.addEventListener('click', showToc);
+  downloadAudio.addEventListener('click', event => {
+    if (downloadAudio.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
   closeSidebarButton.addEventListener('click', closeSidebar);
   sidebarShade.addEventListener('click', closeSidebar);
 
   async function discoverFolders() {
     const found = [];
-    for (let number = 1; number <= 99; number++) {
+    for (let number = 0; number <= 99; number++) {
       const id = pad(number);
       try {
         const response = await fetch('pages/' + id + '/folder.json', { cache: 'no-cache' });
@@ -354,7 +357,7 @@ button:disabled{opacity:.3;cursor:default}
     tocEntries = [];
     const tocLoads = [];
     const batchSize = 12;
-    for (let start = 1; start <= 999; start += batchSize) {
+    for (let start = 0; start <= 999; start += batchSize) {
       const numbers = Array.from({length: batchSize}, (_, i) => start + i);
       const found = await Promise.all(numbers.map(number => findImage(folderId + '/', number)));
       let gapFound = false;
@@ -363,7 +366,7 @@ button:disabled{opacity:.3;cursor:default}
         const imagePath = found[i];
         if (!imagePath) { gapFound = true; break; }
         result.push({ directory: folderId + '/', number, image: imagePath });
-        if (number >= 2) {
+        if (number >= 1 && folderId !== '00' && folderId !== '05') {
           tocLoads.push(Promise.all([
             preloadImage('pages/' + folderId + '/' + pad(number) + '_up.png'),
             preloadImage('pages/' + folderId + '/' + pad(number) + '_down.png')
@@ -389,12 +392,12 @@ button:disabled{opacity:.3;cursor:default}
     renderFolderMenu();
     closeSidebar();
     pages = await scanFolder(folderId);
-    alphabetMode = folderId === '06';
+    alphabetMode = folderId === '05';
     alphabetView = -1;
     alphabetPage.hidden = true;
     audioUpDisplayHeight = null;
     audioUpHeightPromise = alphabetMode ? Promise.resolve() : measureAudioUpHeight(folderId);
-    tocButton.hidden = alphabetMode || !tocEntries.length;
+    tocButton.hidden = alphabetMode || folderId === '00' || !tocEntries.length;
     if (alphabetMode) {
       pictureFrame.style.display = '';
       pageCanvas.style.display = '';
@@ -449,7 +452,7 @@ button:disabled{opacity:.3;cursor:default}
     alphabetView = -1;
     alphabetPage.hidden = true;
     current = Math.max(0, Math.min(pages.length - 1, index));
-    tocButton.hidden = !(tocEntries.length && current > 0);
+    tocButton.hidden = !(!['00','05'].includes(activeFolder) && tocEntries.length && current > 0);
     tocPage.hidden = true;
     pageCanvas.style.display = '';
     pictureFrame.style.visibility = 'hidden';
@@ -599,17 +602,26 @@ button:disabled{opacity:.3;cursor:default}
     transcriptModal.hidden = true;
     resetTranscriptScroll();
     transcriptContent = null;
+
+    // На страницах азбуки плеер и его элементы остаются на месте постоянно.
     player.pause();
     player.removeAttribute('src');
     player.load();
-    audioControls.hidden = true;
-    audioProgress.hidden = true;
-    audioProgressRow.hidden = true;
-    showTranscript.hidden = true;
-    downloadAudio.hidden = true;
-    downloadAudio.removeAttribute('href');
+    audioControls.hidden = false;
+    audioProgress.hidden = false;
+    audioProgressRow.hidden = false;
+    showTranscript.hidden = false;
+    showTranscript.disabled = true;
+    downloadAudio.hidden = false;
+    downloadAudio.href = '#';
+    downloadAudio.setAttribute('aria-disabled', 'true');
+    downloadAudio.style.opacity = '0.45';
+    playAudio.disabled = true;
+    playAudio.textContent = '▶';
+    audioProgress.value = 0;
     audioCurrentTime.textContent = '0:00';
     audioDuration.textContent = '0:00';
+
     const start = alphabetView * alphabetPageSize;
     const letters = alphabetLetters.slice(start, start + alphabetPageSize);
     letters.forEach((letter, offset) => {
@@ -628,42 +640,42 @@ button:disabled{opacity:.3;cursor:default}
 
   async function playAlphabetAudio(letter, letterIndex) {
     const requestId = ++pageRequestId;
-    const fileNumber = pad(letterIndex + 2);
-    const audioPath = 'pages/06/' + fileNumber + '.mp3';
+    // Нумерация записей начинается с 01: А = 01.mp3, Б = 02.mp3 и т.д.
+    const fileNumber = pad(letterIndex + 1);
+    const audioPath = 'pages/05/' + fileNumber + '.mp3';
+
     player.pause();
     player.removeAttribute('src');
     player.load();
-    audioControls.hidden = true;
-    audioProgress.hidden = true;
-    audioProgressRow.hidden = true;
-    showTranscript.hidden = true;
-    downloadAudio.hidden = true;
-    downloadAudio.removeAttribute('href');
+    audioProgress.value = 0;
+    audioCurrentTime.textContent = '0:00';
+    audioDuration.textContent = '0:00';
+    playAudio.disabled = true;
+    playAudio.textContent = '▶';
+    downloadAudio.href = '#';
+    downloadAudio.setAttribute('aria-disabled', 'true');
+    downloadAudio.style.opacity = '0.45';
+    showTranscript.disabled = true;
+    transcriptContent = null;
+    transcriptText.textContent = '';
+
+    // Проверяем запись, но не скрываем плеер, таймер или кнопки,
+    // если конкретный аудиофайл ещё не загружен.
     try {
       const response = await fetch(audioPath, { method: 'HEAD', cache: 'no-cache' });
       if (requestId !== pageRequestId) return;
-      if (!response.ok) {
-        window.alert('Аудиозапись для буквы «' + letter + '» пока не добавлена. Ожидаемый файл: ' + fileNumber + '.mp3');
-        return;
-      }
-      audioControls.hidden = false;
-      audioProgressRow.hidden = false;
-      audioProgress.hidden = false;
+      if (!response.ok) return;
+
       downloadAudio.href = audioPath;
       downloadAudio.download = fileNumber + '.mp3';
-      downloadAudio.hidden = false;
-      player.onerror = () => {
-        if (requestId !== pageRequestId) return;
-        player.pause();
-        audioControls.hidden = true;
-        audioProgress.hidden = true;
-        audioProgressRow.hidden = true;
-        downloadAudio.hidden = true;
-      };
+      downloadAudio.setAttribute('aria-disabled', 'false');
+      downloadAudio.style.opacity = '1';
+      playAudio.disabled = false;
       player.src = audioPath;
       player.load();
       player.play().catch(() => {});
-      fetch('pages/06/' + fileNumber + '.txt', { cache: 'no-cache' })
+
+      fetch('pages/05/' + fileNumber + '.txt', { cache: 'no-cache' })
         .then(r => { if (!r.ok) throw new Error('no transcript'); return r.text(); })
         .then(value => {
           if (requestId !== pageRequestId) return;
@@ -671,19 +683,16 @@ button:disabled{opacity:.3;cursor:default}
           if (!clean) return;
           transcriptContent = clean;
           transcriptText.textContent = clean;
-          resetTranscriptScroll();
-          showTranscript.hidden = false;
+          showTranscript.disabled = false;
         })
         .catch(() => {
           if (requestId === pageRequestId) {
             transcriptContent = null;
-            showTranscript.hidden = true;
+            showTranscript.disabled = true;
           }
         });
     } catch (_) {
-      if (requestId === pageRequestId) {
-        window.alert('Не удалось проверить аудиозапись для буквы «' + letter + '».');
-      }
+      // Элементы управления остаются на экране даже при ошибке сети.
     }
   }
 
@@ -790,6 +799,7 @@ button:disabled{opacity:.3;cursor:default}
   });
 
   playAudio.addEventListener('click', () => {
+    if (playAudio.disabled || !player.src) return;
     if (player.paused) player.play().catch(() => {});
     else player.pause();
   });
@@ -844,7 +854,7 @@ button:disabled{opacity:.3;cursor:default}
         downImage.draggable = false;
         button.appendChild(downImage);
       }
-      button.addEventListener('click', () => showPage(entry.number - 1));
+      button.addEventListener('click', () => showPage(entry.number));
       tocPage.appendChild(button);
     });
     player.pause();
