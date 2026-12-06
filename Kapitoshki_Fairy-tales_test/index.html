@@ -70,7 +70,8 @@ button:disabled,#audioProgress:disabled{opacity:.3!important;cursor:default!impo
 .navigation-start button{width:44px;height:44px;min-width:44px;box-sizing:border-box}
 .navigation .page-arrows{gap:6px}
 @media(max-width:380px){.navigation{gap:4px;padding-left:5px;padding-right:5px}.navigation-start{gap:4px}.navigation-start button{width:44px;height:44px;min-width:44px}.navigation .page-arrows button{width:32px;height:32px;min-width:32px}.navigation .page-arrows{gap:4px}.audio-controls{gap:4px}#playAudio,#downloadAudio,#showTranscript{width:36px;height:36px}}
-.page-arrows{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}\n.page-arrows button{box-sizing:border-box;width:36px;height:36px;min-width:36px;padding:0;font-size:23px;line-height:1}
+.page-arrows{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.page-arrows button{box-sizing:border-box;width:36px;height:36px;min-width:36px;padding:0;font-size:23px;line-height:1}
 .page-arrows button:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 3px 0 #d5cadf}
 #tocPage{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px}
 #tocPage[hidden]{display:none}
@@ -101,7 +102,8 @@ button:disabled{opacity:.3;cursor:default}
 
 /* Боковое меню разделов */
 #menuButton,#tocButton{position:static;z-index:1;width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#51446f;color:#fff;font-size:25px;font-weight:600;box-shadow:0 3px 0 #302843;cursor:pointer}
-#tocButton{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;overflow:visible}\n#tocButton svg{display:block;flex:none;width:100%;height:100%;overflow:visible}
+#tocButton{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;overflow:visible}
+#tocButton svg{display:block;flex:none;width:100%;height:100%;overflow:visible}
 #tocButton[hidden]{display:none}
 #sidebarShade{position:fixed;inset:0;z-index:29;background:#080611a8;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s}
 #sidebarShade.open{opacity:1;visibility:visible}
@@ -109,7 +111,8 @@ button:disabled{opacity:.3;cursor:default}
 #sidebar.open{transform:translateX(0)}
 .sidebar-heading{display:flex;align-items:center;justify-content:flex-end;padding:4px 2px 12px;border-bottom:1px solid #514b65;color:#f0edf5;font-size:19px;font-weight:800}
 #closeSidebar{width:36px;height:36px;font-size:24px;border-radius:11px}
-#folderMenu{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:7px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px}\n.folder-item{box-sizing:border-box;display:flex;flex:0 0 46px;align-items:center;height:46px;min-height:46px;max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folderMenu{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:7px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px}
+.folder-item{box-sizing:border-box;display:flex;flex:0 0 46px;align-items:center;height:46px;min-height:46px;max-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-item{width:100%;height:auto;min-height:46px;padding:10px 12px;text-align:left;border-radius:12px;background:#403b54;color:#f0edf5;border:1px solid #554e69;box-shadow:none;font-size:15px;font-weight:650;line-height:1.3}
 .folder-item.active{background:#5a506f;color:#fff;box-shadow:inset 0 0 0 1px #807394}
 #developmentPage{display:none;max-width:330px;padding:30px 24px;text-align:center;color:#514b55;font-size:23px;font-weight:750;line-height:1.45}
@@ -427,7 +430,8 @@ button:disabled{opacity:.3;cursor:default}
     alphabetPage.hidden = true;
     audioUpDisplayHeight = null;
     audioUpHeightPromise = alphabetMode ? Promise.resolve() : measureAudioUpHeight(folderId);
-    tocButton.hidden = false;\n    setTocAvailability(!alphabetMode && folderId !== '00' && tocEntries.length > 0);
+    tocButton.hidden = false;
+    setTocAvailability(!alphabetMode && folderId !== '00' && tocEntries.length > 0);
     if (alphabetMode) {
       pictureFrame.style.display = '';
       pageCanvas.style.display = '';
@@ -482,7 +486,8 @@ button:disabled{opacity:.3;cursor:default}
     alphabetView = -1;
     alphabetPage.hidden = true;
     current = Math.max(0, Math.min(pages.length - 1, index));
-    tocButton.hidden = false;\n    setTocAvailability(!['00','05'].includes(activeFolder) && tocEntries.length > 0 && current > 0);
+    tocButton.hidden = false;
+    setTocAvailability(!['00','05'].includes(activeFolder) && tocEntries.length > 0 && current > 0);
     tocPage.hidden = true;
     pageCanvas.style.display = '';
     pictureFrame.style.visibility = 'hidden';
@@ -541,7 +546,9 @@ button:disabled{opacity:.3;cursor:default}
     player.pause();
     player.removeAttribute('src');
     player.load();
-    audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;\n    showTranscript.hidden = downloadAudio.hidden = false;\n    setAudioUnavailable();
+    audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;
+    showTranscript.hidden = downloadAudio.hidden = false;
+    setAudioUnavailable();
     playAudio.textContent = '▶';
     playAudio.setAttribute('aria-label', 'Воспроизвести');
     audioProgress.value = 0;
@@ -842,7 +849,8 @@ button:disabled{opacity:.3;cursor:default}
     playAudio.setAttribute('aria-label', 'Воспроизвести');
   });
   player.addEventListener('timeupdate', updateAudioTime);
-  player.addEventListener('loadedmetadata', () => { updateAudioTime(); updateSeekAvailability(); });\n  player.addEventListener('ended', updateSeekAvailability);
+  player.addEventListener('loadedmetadata', () => { updateAudioTime(); updateSeekAvailability(); });
+  player.addEventListener('ended', updateSeekAvailability);
   audioProgress.addEventListener('input', () => {
     if (Number.isFinite(player.duration) && player.duration > 0) {
       player.currentTime = Number(audioProgress.value) / 1000 * player.duration;
@@ -855,7 +863,8 @@ button:disabled{opacity:.3;cursor:default}
     ++pageRequestId;
     pictureFrame.style.visibility = 'visible';
     tocMode = true;
-    tocButton.hidden = false;\n    setTocAvailability(false);
+    tocButton.hidden = false;
+    setTocAvailability(false);
     pageCanvas.style.display = 'none';
     tocPage.hidden = false;
     tocPage.innerHTML = '';
