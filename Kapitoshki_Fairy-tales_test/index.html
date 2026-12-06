@@ -47,6 +47,18 @@ body{width:100%;max-width:480px;height:100%;margin:0 auto;position:relative;back
 .controls{flex:none;width:100%;padding:7px 0 max(8px,env(safe-area-inset-bottom));
  display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#343247}
 #audioPlayer{display:none}
+/* Версия 1.42: элементы управления всегда остаются на своих местах */
+#audioControls,#audioProgressRow,#audioProgress,#showTranscript,#downloadAudio,#tocButton{display:flex!important}
+#audioProgressRow{visibility:visible!important}
+#audioProgressRow *{visibility:visible!important}
+#audioProgressRow[hidden]{display:flex!important}
+#audioProgress[hidden]{display:block!important}
+#audioControls[hidden]{display:flex!important}
+#tocButton[hidden]{display:flex!important}
+#showTranscript[hidden],#downloadAudio[hidden]{display:flex!important}
+#downloadAudio[aria-disabled="true"]{pointer-events:none;opacity:.3!important;cursor:default}
+button:disabled,#audioProgress:disabled{opacity:.3!important;cursor:default!important;filter:none!important;box-shadow:0 3px 0 #302843!important}
+#downloadAudio[aria-disabled="true"]{box-shadow:0 3px 0 #302843!important}
 #audioPlayer[hidden],#downloadAudio[hidden],#playAudio[hidden],#audioProgress[hidden],#audioProgressRow[hidden]{display:none}
 .audio-progress-row{display:flex;align-items:center;width:100%;min-height:22px;padding:0 12px;gap:9px}
 #audioProgressRow[hidden]{display:flex!important;visibility:hidden}
@@ -153,7 +165,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.41</small>
+  <small class="loader-version">v1.42</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -168,7 +180,7 @@ button:disabled{opacity:.3;cursor:default}
   <div class="navigation">
     <div class="navigation-start">
       <button id="menuButton" type="button" aria-label="Открыть меню" title="Разделы">☰</button>
-      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" hidden><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a8 8 0 0 0-8-8H4"/><path d="m9 7-5 5 5 5"/></svg></button>
+      <button id="tocButton" type="button" aria-label="Перейти к оглавлению" title="Оглавление" disabled><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a8 8 0 0 0-8-8H4"/><path d="m9 7-5 5 5 5"/></svg></button>
     </div>
     <div class="audio-controls" id="audioControls" hidden>
       <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
@@ -248,6 +260,24 @@ button:disabled{opacity:.3;cursor:default}
   let currentPageHasAudio = false;
   let audioUpMeasureToken = 0;
   let audioUpHeightPromise = Promise.resolve();
+
+  function setAudioUnavailable() {
+    currentPageHasAudio = false;
+    audioProgress.disabled = true;
+    playAudio.disabled = true;
+    showTranscript.disabled = true;
+    downloadAudio.setAttribute('aria-disabled', 'true');
+    downloadAudio.removeAttribute('href');
+    downloadAudio.removeAttribute('download');
+    downloadAudio.style.opacity = '';
+  }
+  function updateSeekAvailability() {
+    audioProgress.disabled = !player.src || player.paused || !Number.isFinite(player.duration) || player.duration <= 0;
+  }
+  function setTocAvailability(enabled) {
+    tocButton.disabled = !enabled;
+    tocButton.setAttribute('aria-disabled', String(!enabled));
+  }
 
   function resetTranscriptScroll() {
     transcriptScrollPosition = 0;
@@ -397,7 +427,7 @@ button:disabled{opacity:.3;cursor:default}
     alphabetPage.hidden = true;
     audioUpDisplayHeight = null;
     audioUpHeightPromise = alphabetMode ? Promise.resolve() : measureAudioUpHeight(folderId);
-    tocButton.hidden = alphabetMode || folderId === '00' || !tocEntries.length;
+    tocButton.hidden = false;\n    setTocAvailability(!alphabetMode && folderId !== '00' && tocEntries.length > 0);
     if (alphabetMode) {
       pictureFrame.style.display = '';
       pageCanvas.style.display = '';
@@ -452,7 +482,7 @@ button:disabled{opacity:.3;cursor:default}
     alphabetView = -1;
     alphabetPage.hidden = true;
     current = Math.max(0, Math.min(pages.length - 1, index));
-    tocButton.hidden = !(!['00','05'].includes(activeFolder) && tocEntries.length && current > 0);
+    tocButton.hidden = false;\n    setTocAvailability(!['00','05'].includes(activeFolder) && tocEntries.length > 0 && current > 0);
     tocPage.hidden = true;
     pageCanvas.style.display = '';
     pictureFrame.style.visibility = 'hidden';
@@ -511,7 +541,7 @@ button:disabled{opacity:.3;cursor:default}
     player.pause();
     player.removeAttribute('src');
     player.load();
-    audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = true;
+    audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;\n    showTranscript.hidden = downloadAudio.hidden = false;\n    setAudioUnavailable();
     playAudio.textContent = '▶';
     playAudio.setAttribute('aria-label', 'Воспроизвести');
     audioProgress.value = 0;
@@ -812,7 +842,7 @@ button:disabled{opacity:.3;cursor:default}
     playAudio.setAttribute('aria-label', 'Воспроизвести');
   });
   player.addEventListener('timeupdate', updateAudioTime);
-  player.addEventListener('loadedmetadata', updateAudioTime);
+  player.addEventListener('loadedmetadata', () => { updateAudioTime(); updateSeekAvailability(); });\n  player.addEventListener('ended', updateSeekAvailability);
   audioProgress.addEventListener('input', () => {
     if (Number.isFinite(player.duration) && player.duration > 0) {
       player.currentTime = Number(audioProgress.value) / 1000 * player.duration;
@@ -825,7 +855,7 @@ button:disabled{opacity:.3;cursor:default}
     ++pageRequestId;
     pictureFrame.style.visibility = 'visible';
     tocMode = true;
-    tocButton.hidden = true;
+    tocButton.hidden = false;\n    setTocAvailability(false);
     pageCanvas.style.display = 'none';
     tocPage.hidden = false;
     tocPage.innerHTML = '';
