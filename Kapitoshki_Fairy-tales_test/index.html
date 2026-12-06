@@ -211,15 +211,19 @@ button:disabled{opacity:.3;cursor:default}
 /* Версия 1.49: иллюстрации букв в формате WebP */
 .letter-tile{overflow:hidden;position:relative}
 .letter-tile .letter-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;user-select:none}
+
+/* Версия 1.50: иконка сайта в шапке бокового меню */
+.sidebar-heading{justify-content:space-between;align-items:center;min-height:48px}
+.sidebar-icon{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:11px}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.49</small>
+  <small class="loader-version">v1.50</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
-<div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
+<div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><img class="sidebar-icon" src="resources/icon.png" alt="Капитошки"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
 <main class="stage"><div id="developmentPage"></div><div id="tocPage" hidden aria-label="Оглавление"></div><div id="alphabetPage" class="alphabet-page" hidden aria-label="Русский алфавит"></div><div id="pageCanvas"><div id="pictureFrame"><img id="picture" alt="" draggable="false"><img id="pictureUp" class="page-overlay" alt="" hidden draggable="false"><img id="pictureDown" class="page-overlay" alt="" hidden draggable="false"></div></div></main>
 <footer class="controls">
   <div class="audio-progress-row" id="audioProgressRow" hidden>
