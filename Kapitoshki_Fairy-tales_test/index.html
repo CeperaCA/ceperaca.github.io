@@ -184,12 +184,34 @@ button:disabled{opacity:.3;cursor:default}
 .controls #audioProgress:disabled{opacity:.3!important;pointer-events:none}
 .controls #downloadAudio[aria-disabled="true"]{pointer-events:none!important;opacity:.3!important}
 .controls button:disabled{opacity:.3!important;filter:none!important;box-shadow:0 3px 0 #302843!important}
+
+/* Версия 1.47: плавное изменение состояния элементов аудиоплеера */
+.controls #playAudio,
+.controls #downloadAudio,
+.controls #showTranscript,
+.controls #audioProgress{
+  transition: opacity .22s ease, filter .22s ease, background-color .22s ease, box-shadow .22s ease;
+}
+.controls #playAudio:disabled,
+.controls #showTranscript:disabled,
+.controls #downloadAudio[aria-disabled="true"],
+.controls #audioProgress:disabled{
+  opacity:.38!important;
+  filter:saturate(.55);
+}
+.controls #playAudio:not(:disabled),
+.controls #showTranscript:not(:disabled),
+.controls #downloadAudio[aria-disabled="false"],
+.controls #audioProgress:enabled{
+  opacity:1;
+  filter:none;
+}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.46</small>
+  <small class="loader-version">v1.47</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -623,8 +645,8 @@ button:disabled{opacity:.3;cursor:default}
       downloadAudio.download = pad(page.number) + '.mp3';
       downloadAudio.hidden = false;
       downloadAudio.setAttribute('aria-disabled', 'false');
-      playAudio.disabled = false;
-      audioProgress.disabled = true; // Активируется только во время воспроизведения.
+      playAudio.disabled = true;
+      audioProgress.disabled = true;
 
       player.onerror = () => {
         if (requestId !== pageRequestId) return;
