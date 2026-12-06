@@ -207,12 +207,16 @@ button:disabled{opacity:.3;cursor:default}
   opacity:1!important;
   filter:none!important;
 }
+
+/* Версия 1.49: иллюстрации букв в формате WebP */
+.letter-tile{overflow:hidden;position:relative}
+.letter-tile .letter-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;user-select:none}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.48</small>
+  <small class="loader-version">v1.49</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -253,7 +257,7 @@ button:disabled{opacity:.3;cursor:default}
   // Страницы хранятся в тематических папках, но показываются одной лентой:
   // сначала pages/01..02, затем папки 03, 04, 05, 06,
   // после них — страницы из корня начиная с 07.
-  const extensions = ['jpeg', 'jpg', 'png'];
+  const extensions = ['jpeg', 'jpg', 'png', 'webp'];
   let pages = [];
   let folders = [];
   let activeFolder = '01';
@@ -718,9 +722,23 @@ button:disabled{opacity:.3;cursor:default}
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'letter-tile';
-      button.textContent = letter;
       button.setAttribute('aria-label', 'Буква ' + letter + ', воспроизвести запись');
       button.addEventListener('click', () => playAlphabetAudio(letter, letterIndex));
+
+      // Иллюстрации букв хранятся в pages/05/01.webp, 02.webp и т.д.
+      // Если изображения для буквы пока нет, показываем саму букву текстом.
+      const image = document.createElement('img');
+      image.className = 'letter-image';
+      image.alt = letter;
+      image.draggable = false;
+      image.loading = 'eager';
+      image.onerror = () => {
+        image.remove();
+        button.textContent = letter;
+      };
+      image.src = 'pages/05/' + pad(letterIndex + 1) + '.webp';
+      button.appendChild(image);
+
       alphabetPage.appendChild(button);
     });
     previous.disabled = false;
