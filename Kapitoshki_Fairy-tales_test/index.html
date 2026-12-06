@@ -185,33 +185,34 @@ button:disabled{opacity:.3;cursor:default}
 .controls #downloadAudio[aria-disabled="true"]{pointer-events:none!important;opacity:.3!important}
 .controls button:disabled{opacity:.3!important;filter:none!important;box-shadow:0 3px 0 #302843!important}
 
-/* Версия 1.47: плавное изменение состояния элементов аудиоплеера */
+/* Версия 1.48: стабильное состояние кнопок без мигания при загрузке страниц */
 .controls #playAudio,
 .controls #downloadAudio,
 .controls #showTranscript,
 .controls #audioProgress{
-  transition: opacity .22s ease, filter .22s ease, background-color .22s ease, box-shadow .22s ease;
+  transition:none!important;
+  animation:none!important;
 }
 .controls #playAudio:disabled,
 .controls #showTranscript:disabled,
 .controls #downloadAudio[aria-disabled="true"],
 .controls #audioProgress:disabled{
-  opacity:.38!important;
-  filter:saturate(.55);
+  opacity:.3!important;
+  filter:none!important;
 }
 .controls #playAudio:not(:disabled),
 .controls #showTranscript:not(:disabled),
 .controls #downloadAudio[aria-disabled="false"],
 .controls #audioProgress:enabled{
-  opacity:1;
-  filter:none;
+  opacity:1!important;
+  filter:none!important;
 }
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.47</small>
+  <small class="loader-version">v1.48</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -617,7 +618,7 @@ button:disabled{opacity:.3;cursor:default}
           if (requestId === pageRequestId) resetTranscriptScroll();
         });
         showTranscript.hidden = false;
-        showTranscript.disabled = false;
+        // Доступность включится одновременно с остальными кнопками после загрузки аудио.
       }
     }).catch(() => {
       if (requestId === pageRequestId) {
@@ -644,7 +645,7 @@ button:disabled{opacity:.3;cursor:default}
       downloadAudio.href = audioPath;
       downloadAudio.download = pad(page.number) + '.mp3';
       downloadAudio.hidden = false;
-      downloadAudio.setAttribute('aria-disabled', 'false');
+      downloadAudio.setAttribute('aria-disabled', 'true');
       playAudio.disabled = true;
       audioProgress.disabled = true;
 
@@ -658,7 +659,10 @@ button:disabled{opacity:.3;cursor:default}
       player.onloadedmetadata = () => {
         if (requestId !== pageRequestId) return;
         updateAudioTime();
+        // Включаем все элементы управления одним действием после готовности аудиофайла.
         playAudio.disabled = false;
+        downloadAudio.setAttribute('aria-disabled', 'false');
+        showTranscript.disabled = !transcriptContent;
         updateSeekAvailability();
       };
       player.src = audioPath;
