@@ -163,12 +163,33 @@ button:disabled{opacity:.3;cursor:default}
 /* В компактном значке оглавления уменьшаем сам полукруг, сохраняя центрирование */
 #tocButton svg{width:23px;height:23px;min-width:23px;min-height:23px;flex:0 0 23px;margin:auto}
 @media(max-width:380px){#tocButton svg{width:22px;height:22px;min-width:22px;min-height:22px;flex-basis:22px;margin:auto}}
+
+/* Версия 1.44: единое и непротиворечивое отображение панели плеера */
+.controls #audioProgressRow,
+.controls #audioControls,
+.controls #audioProgress,
+.controls #showTranscript,
+.controls #downloadAudio,
+.controls #tocButton{display:flex!important;visibility:visible!important}
+.controls #audioProgressRow[hidden],
+.controls #audioControls[hidden],
+.controls #audioProgress[hidden],
+.controls #showTranscript[hidden],
+.controls #downloadAudio[hidden],
+.controls #tocButton[hidden]{display:flex!important;visibility:visible!important}
+.controls #audioProgressRow[hidden] *{visibility:visible!important}
+.controls #audioProgress[hidden]{display:block!important}
+.controls #audioProgress{cursor:default}
+.controls #audioProgress:enabled{cursor:pointer}
+.controls #audioProgress:disabled{opacity:.3!important;pointer-events:none}
+.controls #downloadAudio[aria-disabled="true"]{pointer-events:none!important;opacity:.3!important}
+.controls button:disabled{opacity:.3!important;filter:none!important;box-shadow:0 3px 0 #302843!important}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.42</small>
+  <small class="loader-version">v1.44</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -445,11 +466,12 @@ button:disabled{opacity:.3;cursor:default}
       player.pause();
       player.removeAttribute('src');
       player.load();
-      audioControls.hidden = true;
-      audioProgress.hidden = true;
-      audioProgressRow.hidden = true;
-      showTranscript.hidden = true;
-      downloadAudio.hidden = true;
+      audioControls.hidden = false;
+      audioProgress.hidden = false;
+      audioProgressRow.hidden = false;
+      showTranscript.hidden = false;
+      downloadAudio.hidden = false;
+      setAudioUnavailable();
       pictureFrame.style.display = 'none';
       pageCanvas.style.display = 'none';
       developmentPage.textContent = 'Этот раздел ещё в разработке';
@@ -554,8 +576,8 @@ button:disabled{opacity:.3;cursor:default}
     audioProgress.value = 0;
     audioCurrentTime.textContent = '0:00';
     audioDuration.textContent = '0:00';
-    showTranscript.hidden = true;
-    downloadAudio.hidden = true;
+    showTranscript.hidden = false;
+    downloadAudio.hidden = false;
     downloadAudio.removeAttribute('href');
 
     const textPath = stem + '.txt';
@@ -573,6 +595,7 @@ button:disabled{opacity:.3;cursor:default}
           if (requestId === pageRequestId) resetTranscriptScroll();
         });
         showTranscript.hidden = false;
+        showTranscript.disabled = false;
       }
     }).catch(() => {
       if (requestId === pageRequestId) {
@@ -599,30 +622,31 @@ button:disabled{opacity:.3;cursor:default}
       downloadAudio.href = audioPath;
       downloadAudio.download = pad(page.number) + '.mp3';
       downloadAudio.hidden = false;
+      downloadAudio.setAttribute('aria-disabled', 'false');
+      playAudio.disabled = false;
+      audioProgress.disabled = true; // Активируется только во время воспроизведения.
 
       player.onerror = () => {
         if (requestId !== pageRequestId) return;
         player.pause(); player.removeAttribute('src'); player.load();
-        audioControls.hidden = true;
-        audioProgress.hidden = true;
-        audioProgressRow.hidden = true;
-        downloadAudio.hidden = true;
-        downloadAudio.removeAttribute('href');
+        audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;
+        showTranscript.hidden = downloadAudio.hidden = false;
+        setAudioUnavailable();
       };
       player.onloadedmetadata = () => {
         if (requestId !== pageRequestId) return;
         updateAudioTime();
+        playAudio.disabled = false;
+        updateSeekAvailability();
       };
       player.src = audioPath;
       player.load();
     }).catch(() => {
       if (requestId !== pageRequestId) return;
       pictureUp.style.visibility = "visible";
-      audioControls.hidden = true;
-      audioProgress.hidden = true;
-      audioProgressRow.hidden = true;
-      downloadAudio.hidden = true;
-      downloadAudio.removeAttribute('href');
+      audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;
+      showTranscript.hidden = downloadAudio.hidden = false;
+      setAudioUnavailable();
     });
   }
 
