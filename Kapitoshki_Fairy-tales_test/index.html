@@ -216,12 +216,34 @@ button:disabled{opacity:.3;cursor:default}
 /* Версия 1.50: иконка сайта в шапке бокового меню */
 .sidebar-heading{justify-content:space-between;align-items:center;min-height:48px}
 .sidebar-icon{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:11px}
+
+/* Версия 1.54: настройка экранов компьютера */
+@media(min-width:600px){
+  #loader{max-width:none;padding:0 4vw 6vh}
+  .loader-caption{width:min(90vw,1100px);margin:auto auto 7vh;gap:0}
+  .loader-track{width:100%;height:36px;padding:5px;border-width:4px}
+  .loader-version{bottom:18px}
+  .alphabet-page{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    gap:clamp(12px,2vw,24px);
+    padding:clamp(12px,2vw,24px);
+    align-items:stretch;
+    justify-items:stretch;
+  }
+  .letter-tile{width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:auto}
+  .letter-tile .letter-image{width:100%;height:100%;object-fit:contain}
+}
+.player-icon{display:block;width:25px;height:25px;flex:none;overflow:visible}
+.player-icon-play{width:24px;height:24px}
+.player-icon-pause{width:27px;height:27px}
+
 </style>
 </head>
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.53</small>
+  <small class="loader-version">v1.54</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><img class="sidebar-icon" src="resources/icon.png" alt="Капитошки"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -240,7 +262,7 @@ button:disabled{opacity:.3;cursor:default}
     </div>
     <div class="audio-controls" id="audioControls" hidden>
       <button id="showTranscript" type="button" aria-label="Показать текст аудио" title="Текст аудио">Т</button>
-      <button id="playAudio" type="button" aria-label="Воспроизвести" title="Воспроизвести">▶</button>
+      <button id="playAudio" type="button" aria-label="Воспроизвести" title="Воспроизвести"><svg class="player-icon player-icon-play" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6.8c0-1.2 1.3-1.9 2.3-1.2l15 9.2a1.5 1.5 0 0 1 0 2.5l-15 9.2c-1 .7-2.3 0-2.3-1.2z" fill="currentColor"/></svg></button>
       <a id="downloadAudio" href="#" download aria-label="Скачать аудиофайл" title="Скачать аудиофайл">
         <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>
@@ -606,7 +628,7 @@ button:disabled{opacity:.3;cursor:default}
     audioControls.hidden = audioProgress.hidden = audioProgressRow.hidden = false;
     showTranscript.hidden = downloadAudio.hidden = false;
     setAudioUnavailable();
-    playAudio.textContent = '▶';
+    playAudio.innerHTML = '<svg class="player-icon player-icon-play" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6.8c0-1.2 1.3-1.9 2.3-1.2l15 9.2a1.5 1.5 0 0 1 0 2.5l-15 9.2c-1 .7-2.3 0-2.3-1.2z" fill="currentColor"/></svg>';
     playAudio.setAttribute('aria-label', 'Воспроизвести');
     audioProgress.value = 0;
     audioCurrentTime.textContent = '0:00';
@@ -922,7 +944,7 @@ button:disabled{opacity:.3;cursor:default}
   });
   player.addEventListener('play', () => {
     updateSeekAvailability();
-    playAudio.textContent = 'Ⅱ';
+    playAudio.innerHTML = '<svg class="player-icon player-icon-pause" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 7.5c0-1.1.9-2 2-2h2.5c1.1 0 2 .9 2 2v17c0 1.1-.9 2-2 2H10c-1.1 0-2-.9-2-2zM17.5 7.5c0-1.1.9-2 2-2H22c1.1 0 2 .9 2 2v17c0 1.1-.9 2-2 2h-2.5c-1.1 0-2-.9-2-2z" fill="currentColor"/></svg>';
     playAudio.setAttribute('aria-label', 'Пауза');
   });
   player.addEventListener('pause', () => {
