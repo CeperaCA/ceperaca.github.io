@@ -226,8 +226,8 @@ button:disabled{opacity:.3;cursor:default}
   .alphabet-page{
     grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-rows:repeat(3,minmax(0,1fr));
-    gap:clamp(12px,2vw,24px);
-    padding:clamp(12px,2vw,24px);
+    gap:clamp(8px,1.4vw,16px);
+    padding:clamp(8px,1.4vw,16px);
     align-content:center;
     justify-content:center;
     align-items:center;
@@ -245,7 +245,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.59</small>
+  <small class="loader-version">v1.60</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><img class="sidebar-icon" src="resources/icon.png" alt="Капитошки"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -583,9 +583,11 @@ button:disabled{opacity:.3;cursor:default}
     const requestId = ++pageRequestId;
     const page = pages[current];
     currentPageHasAudio = false;
-    pictureUp.style.height = "";
-    pictureUp.style.maxHeight = "";
-    pictureUp.style.maxWidth = "";
+    pictureUp.style.removeProperty('height');
+    pictureUp.style.removeProperty('max-height');
+    pictureUp.style.removeProperty('max-width');
+    pictureUp.style.removeProperty('width');
+    pictureUp.style.removeProperty('object-fit');
     pictureUp.style.visibility = "hidden";
     const stem = 'pages/' + page.directory + pad(page.number);
     let loadedLayers = 0;
@@ -898,13 +900,17 @@ button:disabled{opacity:.3;cursor:default}
 
   function applyAudioUpHeight() {
     if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
-      pictureUp.style.height = audioUpDisplayHeight + 'px';
-      pictureUp.style.maxHeight = 'none';
-      pictureUp.style.maxWidth = 'none';
+      pictureUp.style.setProperty('height', audioUpDisplayHeight + 'px', 'important');
+      pictureUp.style.setProperty('max-height', 'none', 'important');
+      pictureUp.style.setProperty('max-width', 'none', 'important');
+      pictureUp.style.setProperty('width', 'auto', 'important');
+      pictureUp.style.setProperty('object-fit', 'fill', 'important');
     } else {
-      pictureUp.style.height = '';
-      pictureUp.style.maxHeight = '';
-      pictureUp.style.maxWidth = '';
+      pictureUp.style.removeProperty('height');
+      pictureUp.style.removeProperty('max-height');
+      pictureUp.style.removeProperty('max-width');
+      pictureUp.style.removeProperty('width');
+      pictureUp.style.removeProperty('object-fit');
     }
   }
 
