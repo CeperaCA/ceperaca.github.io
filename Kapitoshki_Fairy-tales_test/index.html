@@ -219,8 +219,8 @@ button:disabled{opacity:.3;cursor:default}
 
 /* Версия 1.54: настройка экранов компьютера */
 @media(min-width:600px){
-  #loader{max-width:480px;padding:0 max(20px,env(safe-area-inset-right)) max(3vh,18px) max(20px,env(safe-area-inset-left))}
-  .loader-caption{width:min(90vw,1100px);margin:auto auto 7vh;gap:0}
+  #loader{width:100%;max-width:none;padding:0 max(20px,env(safe-area-inset-right)) max(3vh,18px) max(20px,env(safe-area-inset-left))}
+  .loader-caption{width:min(90vw,1100px);margin:auto auto max(9vh,72px);gap:0}
   .loader-track{width:100%;height:36px;padding:5px;border-width:4px}
   .loader-version{bottom:18px}
   .alphabet-page{
@@ -231,7 +231,7 @@ button:disabled{opacity:.3;cursor:default}
     align-items:stretch;
     justify-items:stretch;
   }
-  .letter-tile{width:100%;height:auto;min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:1 / 1}
+  .letter-tile{width:min(100%,calc((100cqh - 72px)/3));height:auto;min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:1 / 1}
   .letter-tile .letter-image{width:100%;height:100%;object-fit:contain}
 }
 .player-icon{display:block;width:25px;height:25px;flex:none;overflow:visible}
@@ -243,7 +243,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.57</small>
+  <small class="loader-version">v1.58</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><img class="sidebar-icon" src="resources/icon.png" alt="Капитошки"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -880,6 +880,11 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   function applyAudioUpHeight() {
+    if (window.matchMedia('(min-width: 600px)').matches) {
+      pictureUp.style.height = '';
+      pictureUp.style.maxHeight = '';
+      return;
+    }
     if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
       pictureUp.style.height = audioUpDisplayHeight + 'px';
       pictureUp.style.maxHeight = 'none';
