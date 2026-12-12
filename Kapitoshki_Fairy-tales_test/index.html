@@ -585,6 +585,7 @@ button:disabled{opacity:.3;cursor:default}
     currentPageHasAudio = false;
     pictureUp.style.height = "";
     pictureUp.style.maxHeight = "";
+    pictureUp.style.maxWidth = "";
     pictureUp.style.visibility = "hidden";
     const stem = 'pages/' + page.directory + pad(page.number);
     let loadedLayers = 0;
@@ -896,11 +897,6 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   function applyAudioUpHeight() {
-    if (window.matchMedia('(min-width: 600px)').matches) {
-      pictureUp.style.height = '';
-      pictureUp.style.maxHeight = '';
-      return;
-    }
     if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
       pictureUp.style.height = audioUpDisplayHeight + 'px';
       pictureUp.style.maxHeight = 'none';
