@@ -860,7 +860,7 @@ button:disabled{opacity:.3;cursor:default}
     const targetFolders = folders.map(folder => folder.id).filter(id => ['01','02','03','04'].includes(id));
     const measurements = [];
     for (const id of targetFolders) {
-      for (let number = 0; number <= 999; number++) {
+      for (let number = 1; number <= 999; number++) {
         const imagePath = await findImage(id + '/', number);
         if (!imagePath) break;
         const stem = 'pages/' + id + '/' + pad(number);
@@ -880,7 +880,7 @@ button:disabled{opacity:.3;cursor:default}
   }
 
   function applyAudioUpHeight() {
-    if (['01','02','03','04'].includes(activeFolder) && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
+    if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
       pictureUp.style.height = audioUpDisplayHeight + 'px';
       pictureUp.style.maxHeight = 'none';
     } else {
