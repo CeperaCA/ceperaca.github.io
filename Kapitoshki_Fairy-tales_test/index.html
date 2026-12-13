@@ -245,7 +245,7 @@ button:disabled{opacity:.3;cursor:default}
 <body oncontextmenu="return false">
 <div id="loader" role="status" aria-live="polite">
   <img id="loaderLogo" src="resources/logo.png" alt="Капитошки: В гостях у сказки">
-  <small class="loader-version">v1.61</small>
+  <small class="loader-version">v1.62</small>
   <div class="loader-caption"><span>Загрузка...</span><div class="loader-track" aria-hidden="true"><div id="loaderFill" class="loader-fill"></div></div></div>
 </div>
 <div id="sidebarShade"></div><aside id="sidebar" aria-label="Разделы"><div class="sidebar-heading"><img class="sidebar-icon" src="resources/icon.png" alt="Капитошки"><button id="closeSidebar" type="button" aria-label="Закрыть меню">×</button></div><nav id="folderMenu"></nav></aside>
@@ -904,10 +904,12 @@ button:disabled{opacity:.3;cursor:default}
     if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
       pictureUp.style.setProperty('height', audioUpDisplayHeight + 'px', 'important');
       pictureUp.style.setProperty('max-height', 'none', 'important');
+      // Общая высота относится к самому изображению, а не к пустому контейнеру.
+      // Автоматическая ширина сохраняет пропорции; центрирование не растягивает картинку на всю рамку.
       pictureUp.style.setProperty('max-width', '100%', 'important');
-      pictureUp.style.setProperty('width', '100%', 'important');
-      pictureUp.style.setProperty('left', '0', 'important');
-      pictureUp.style.setProperty('transform', 'none', 'important');
+      pictureUp.style.setProperty('width', 'auto', 'important');
+      pictureUp.style.setProperty('left', '50%', 'important');
+      pictureUp.style.setProperty('transform', 'translateX(-50%)', 'important');
       pictureUp.style.setProperty('object-fit', 'contain', 'important');
     } else {
       pictureUp.style.removeProperty('height');
