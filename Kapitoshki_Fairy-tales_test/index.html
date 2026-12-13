@@ -904,13 +904,13 @@ button:disabled{opacity:.3;cursor:default}
     if (['01','02','03','04'].includes(activeFolder) && pages[current] && pages[current].number !== 0 && pictureUp.getAttribute('src') && audioUpDisplayHeight) {
       pictureUp.style.setProperty('height', audioUpDisplayHeight + 'px', 'important');
       pictureUp.style.setProperty('max-height', 'none', 'important');
-      // Общая высота относится к самому изображению, а не к пустому контейнеру.
-      // Автоматическая ширина сохраняет пропорции; центрирование не растягивает картинку на всю рамку.
-      pictureUp.style.setProperty('max-width', '100%', 'important');
+      // Одинаковая высота самого изображения; ширина остаётся пропорциональной
+      // исходнику и не ограничивается, чтобы браузер не уменьшал высоту из-за max-width.
+      pictureUp.style.setProperty('max-width', 'none', 'important');
       pictureUp.style.setProperty('width', 'auto', 'important');
       pictureUp.style.setProperty('left', '50%', 'important');
       pictureUp.style.setProperty('transform', 'translateX(-50%)', 'important');
-      pictureUp.style.setProperty('object-fit', 'contain', 'important');
+      pictureUp.style.setProperty('object-fit', 'fill', 'important');
     } else {
       pictureUp.style.removeProperty('height');
       pictureUp.style.removeProperty('max-height');
