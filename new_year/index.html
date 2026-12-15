@@ -120,7 +120,7 @@ const w=cwWords[cwActive],vals=w.cells.map(p=>document.querySelector('[data-cw-c
 if(vals.every(Boolean)){
 if(vals.join("")===w.answer){
 cwSolved.add(cwActive);
-if(cwSolved.size===5){$("#cwFeedback").textContent="Все пять слов разгаданы!";$("#cwNext").classList.remove("hidden");cwActive=null;cwFocus=null;}
+if(cwSolved.size===5){$("#cwNext").classList.remove("hidden");cwActive=null;cwFocus=null;}
 else{cwActive=null;cwFocus=null;}
 cwUpdate();
 }
