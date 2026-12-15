@@ -14,12 +14,9 @@
 .cw-clue{min-height:44px;padding:8px!important;text-align:left;background:#e5f4ff;color:#15436b;border:2px solid #c5e3f5;box-shadow:0 3px 0 #b5d4e7;font-size:clamp(12px,2.7vw,15px)}
 .cw-clue.active{background:#fff0bd;border-color:#e6ad3b}
 .cw-clue.solved{background:#d9f8e8;border-color:#32b879;color:#12643f}
-.cw-keyboard{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:560px;margin:12px auto}
-.cw-keyboard button{min-width:0;min-height:42px;padding:5px 1px;background:#fff;color:#15436b;border:2px solid #c5e3f5;box-shadow:0 3px 0 #b5d4e7;font-size:clamp(13px,2.8vw,17px)}
-.cw-keyboard .cw-delete{grid-column:span 2;background:#d7efff}
-@media(max-width:420px){.crossword{gap:3px;max-width:340px}.cw-cell{border-radius:6px;border-width:1px}.cw-clues{gap:5px}.cw-clue{font-size:11px;padding:7px!important;min-height:42px}.cw-keyboard{gap:3px}.cw-keyboard button{min-height:38px}}
+@media(max-width:420px){.crossword{gap:3px;max-width:340px}.cw-cell{border-radius:6px;border-width:1px}.cw-clues{gap:5px}.cw-clue{font-size:11px;padding:7px!important;min-height:42px}}
 </style></head><body><div class="snow" id="snow"></div><div class="app">
-<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.44</span></div></header><main>
+<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.45</span></div></header><main>
 <section class="screen active"><div class="panel"><h1>Новогодний переполох!</h1><img class="screen-art" src="assets/start.webp" alt="Дед Мороз, Снегурочка и Вьюговей"><p>В мастерской Деда Мороза исчезла волшебная карта. Без неё подарки не найдут дорогу к детям!</p><p><b>Правило команды:</b> сначала обсудите задание, затем капитан озвучивает ответ. Важно объяснить свой выбор!</p><div class="btnrow"><button class="primary" data-action="next">Начать приключение</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Срочное дело!</h2><div class="letter-message"><p><b>«Дорогие ребята!</b></p><p>В нашей новогодней мастерской случилась беда. Ночью проказник Вьюговей налетел на мастерскую, перепутал волшебные знаки и разорвал карту, по которой сани находят дорогу к домам.</p><p>Подарки уже готовы, олени ждут сигнала, а праздничные часы неумолимо идут! Только дружная, внимательная и сообразительная команда сможет восстановить карту.</p><p>Вас ждут загадки, шифры, поиски, испытания на память и смекалку. Не спешите: внимательно рассматривайте картинки, обсуждайте решения и помогайте друг другу.</p><p><b>Я верю, что у вас всё получится! Спасите Новый год!</b><br>Ваш Дедушка Мороз 🎅»</p></div><div class="btnrow"><button class="primary" data-action="next">Берёмся за дело!</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Праздник путешествует по миру</h2>
@@ -82,14 +79,8 @@
 <button class="cw-clue" data-cw-clue="sanki">4. На них катаются с горки.</button>
 <button class="cw-clue" data-cw-clue="igla">5. Острая зелёная часть веточки ели.</button>
 </div>
-<p class="small" id="cwActiveHint">Сначала выберите вопрос.</p>
-<div class="cw-keyboard" id="cwKeyboard">
-<button data-cw-key="Й">Й</button><button data-cw-key="Ц">Ц</button><button data-cw-key="У">У</button><button data-cw-key="К">К</button><button data-cw-key="Е">Е</button><button data-cw-key="Н">Н</button><button data-cw-key="Г">Г</button><button data-cw-key="Ш">Ш</button><button data-cw-key="Щ">Щ</button><button data-cw-key="З">З</button><button data-cw-key="Х">Х</button><button data-cw-key="Ъ">Ъ</button>
-<button data-cw-key="Ф">Ф</button><button data-cw-key="Ы">Ы</button><button data-cw-key="В">В</button><button data-cw-key="А">А</button><button data-cw-key="П">П</button><button data-cw-key="Р">Р</button><button data-cw-key="О">О</button><button data-cw-key="Л">Л</button><button data-cw-key="Д">Д</button><button data-cw-key="Ж">Ж</button><button data-cw-key="Э">Э</button>
-<button data-cw-key="Я">Я</button><button data-cw-key="Ч">Ч</button><button data-cw-key="С">С</button><button data-cw-key="М">М</button><button data-cw-key="И">И</button><button data-cw-key="Т">Т</button><button data-cw-key="Ь">Ь</button><button data-cw-key="Б">Б</button><button data-cw-key="Ю">Ю</button><button data-cw-key="Ё">Ё</button>
-<button class="cw-delete" data-cw-delete="1">⌫ Удалить</button>
-</div>
-<div class="feedback" id="cwFeedback" aria-live="polite"></div>
+
+<div class="letter-keyboard cw-keyboard" id="cwKeyboard"><div class="key-row"><button type="button" data-cw-key="Й">Й</button><button type="button" data-cw-key="Ц">Ц</button><button type="button" data-cw-key="У">У</button><button type="button" data-cw-key="К">К</button><button type="button" data-cw-key="Е">Е</button><button type="button" data-cw-key="Н">Н</button><button type="button" data-cw-key="Г">Г</button><button type="button" data-cw-key="Ш">Ш</button><button type="button" data-cw-key="Щ">Щ</button><button type="button" data-cw-key="З">З</button><button type="button" data-cw-key="Х">Х</button><button type="button" data-cw-key="Ъ">Ъ</button></div><div class="key-row"><button type="button" data-cw-key="Ф">Ф</button><button type="button" data-cw-key="Ы">Ы</button><button type="button" data-cw-key="В">В</button><button type="button" data-cw-key="А">А</button><button type="button" data-cw-key="П">П</button><button type="button" data-cw-key="Р">Р</button><button type="button" data-cw-key="О">О</button><button type="button" data-cw-key="Л">Л</button><button type="button" data-cw-key="Д">Д</button><button type="button" data-cw-key="Ж">Ж</button><button type="button" data-cw-key="Э">Э</button></div><div class="key-row"><button type="button" data-cw-key="Я">Я</button><button type="button" data-cw-key="Ч">Ч</button><button type="button" data-cw-key="С">С</button><button type="button" data-cw-key="М">М</button><button type="button" data-cw-key="И">И</button><button type="button" data-cw-key="Т">Т</button><button type="button" data-cw-key="Ь">Ь</button><button type="button" data-cw-key="Б">Б</button><button type="button" data-cw-key="Ю">Ю</button><button type="button" data-cw-key="Ё">Ё</button></div></div>
 </div>
 <div class="btnrow"><button class="primary hidden" id="cwNext" data-action="next">Карта почти найдена!</button></div>
 </div></section><section class="screen"><div class="story-scene"><h2>Последний путь к карте</h2><img class="story-image" src="assets/story4.webp" alt="Последний путь к карте" loading="eager"><div class="story-text-frame"><p>Узор подсказал направление, а верный расчёт помог определить, сколько снежков осталось у снеговиков, которые охраняют проход.</p><p>За воротами мастерской показалась заснеженная тропинка. Вьюговей заморозил её и спрятал безопасные льдинки среди деревьев и камней.</p><p>Это последний участок пути. Найдите все льдинки — и дорога к ёлке, где спрятана карта, снова станет безопасной!</p></div><div class="btnrow"><button class="primary" data-action="next">В путь!</button></div></div></section>
@@ -121,19 +112,18 @@ function cwSelectWord(k){
 if(cwSolved.has(k))return;
 cwActive=k;const cells=cwWords[k].cells;
 cwFocus=cells.find(p=>!document.querySelector('[data-cw-cell="'+cwCellKey(p)+'"]').textContent&&!cwIsLocked(p))||cells.find(p=>!cwIsLocked(p))||cells[0];
-$("#cwActiveHint").textContent="Вопрос "+(Object.keys(cwWords).indexOf(k)+1)+": выберите клетку и нажмите нужную букву.";
-$("#cwFeedback").textContent="";cwUpdate();
+cwUpdate();
 }
 function cwCheck(){
 if(!cwActive)return;
 const w=cwWords[cwActive],vals=w.cells.map(p=>document.querySelector('[data-cw-cell="'+cwCellKey(p)+'"]').textContent);
 if(vals.every(Boolean)){
 if(vals.join("")===w.answer){
-cwSolved.add(cwActive);$("#cwFeedback").textContent="";$("#cwActiveHint").textContent="Отлично! Слово разгадано.";
+cwSolved.add(cwActive);
 if(cwSolved.size===5){$("#cwFeedback").textContent="Все пять слов разгаданы!";$("#cwNext").classList.remove("hidden");cwActive=null;cwFocus=null;}
-else{cwActive=null;cwFocus=null;$("#cwActiveHint").textContent="Выберите следующий вопрос.";}
+else{cwActive=null;cwFocus=null;}
 cwUpdate();
-}else{$("#cwFeedback").textContent="Проверьте буквы в этом слове и исправьте ошибку.";}
+}
 }
 }
 
@@ -141,9 +131,9 @@ function render(){screens.forEach((s,i)=>s.classList.toggle("active",i===page));
 function next(){if(page<screens.length-1){page++;render();}}
 function award(n){}
 function reset(){
-page=0;selected=null;cwActive=null;cwFocus=null;cwSolved=new Set();document.querySelectorAll(".cw-cell").forEach(x=>x.textContent="");$("#cwActiveHint").textContent="Сначала выберите вопрос.";$("#cwFeedback").textContent="";$("#cwNext").classList.add("hidden");routeStep=0;letterStep=0;routeTemp=null;giftTemp=null;cipherStep=0;found=0;steps=[];locked=false;quizDone={};code=[];gifts=0;
+page=0;selected=null;cwActive=null;cwFocus=null;cwSolved=new Set();document.querySelectorAll(".cw-cell").forEach(x=>x.textContent="");$("#cwNext").classList.add("hidden");document.querySelectorAll("#cwKeyboard button").forEach(x=>{x.disabled=false;x.classList.remove("correct","wrong")});routeStep=0;letterStep=0;routeTemp=null;giftTemp=null;cipherStep=0;found=0;steps=[];locked=false;quizDone={};code=[];gifts=0;
 document.querySelectorAll("[data-quiz]").forEach(b=>{b.disabled=false;b.classList.remove("correct","wrong")});
-["cipherFeedback","logicFeedback","pairFeedback","seqFeedback","codeFeedback","findFeedback","letterFeedback","patternFeedback","mathFeedback","routeFeedback","cwFeedback"].forEach(id=>{const el=$("#"+id);if(el)el.textContent=""});
+["cipherFeedback","logicFeedback","pairFeedback","seqFeedback","codeFeedback","findFeedback","letterFeedback","patternFeedback","mathFeedback","routeFeedback"].forEach(id=>{const el=$("#"+id);if(el)el.textContent=""});
 ["cipherReset","pictureReset","seqReset","routeReset"].forEach(id=>{const el=$("#"+id);if(el)el.classList.remove("hidden")});
 ["cipherNext","logicNext","pairNext","seqNext","codeNext","findNext","letterNext","patternNext","mathNext","routeNext","cwNext"].forEach(id=>{const el=$("#"+id);if(el)el.classList.add("hidden")});
 document.querySelectorAll("[data-pairfield]").forEach(b=>{b.disabled=false;b.classList.remove("selected","matched","wrong")});
@@ -163,8 +153,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 if(b.dataset.action==="next"){next();return}
 if(b.dataset.cwClue){cwSelectWord(b.dataset.cwClue);return}
 if(b.dataset.cwCell){if(!cwActive)return;const p=b.dataset.cwCell.split(",").map(Number);if(!cwWords[cwActive].cells.some(q=>cwCellKey(q)===cwCellKey(p))||cwIsLocked(p))return;cwFocus=p;cwUpdate();return}
-if(b.dataset.cwKey){if(!cwActive||!cwFocus||cwIsLocked(cwFocus))return;const cell=document.querySelector('[data-cw-cell="'+cwCellKey(cwFocus)+'"]');cell.textContent=b.dataset.cwKey;const cells=cwWords[cwActive].cells;const idx=cells.findIndex(p=>cwCellKey(p)===cwCellKey(cwFocus));cwFocus=cells.slice(idx+1).find(p=>!document.querySelector('[data-cw-cell="'+cwCellKey(p)+'"]').textContent&&!cwIsLocked(p))||null;cwUpdate();cwCheck();return}
-if(b.dataset.cwDelete){if(!cwActive)return;const cells=cwWords[cwActive].cells;let p=cwFocus||[...cells].reverse().find(q=>document.querySelector('[data-cw-cell="'+cwCellKey(q)+'"]').textContent&&!cwIsLocked(q));if(p&&!cwIsLocked(p)){document.querySelector('[data-cw-cell="'+cwCellKey(p)+'"]').textContent="";cwFocus=p;$("#cwFeedback").textContent="";cwUpdate()}return}
+if(b.dataset.cwKey){if(!cwActive||!cwFocus||cwIsLocked(cwFocus))return;const cells=cwWords[cwActive].cells;const idx=cells.findIndex(p=>cwCellKey(p)===cwCellKey(cwFocus));const expected=cwWords[cwActive].answer[idx];if(b.dataset.cwKey!==expected){b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),450);return}b.classList.add("correct");setTimeout(()=>b.classList.remove("correct"),450);const cell=document.querySelector('[data-cw-cell="'+cwCellKey(cwFocus)+'"]');cell.textContent=b.dataset.cwKey;cwFocus=cells.slice(idx+1).find(p=>!document.querySelector('[data-cw-cell="'+cwCellKey(p)+'"]').textContent&&!cwIsLocked(p))||null;cwUpdate();cwCheck();return}
 if(b.dataset.action==="restart"){reset();return}
 if(b.dataset.action==="seq-reset"){steps=[];locked=false;$("#seqChosen").innerHTML="";$("#seqFeedback").textContent="";document.querySelectorAll(".order").forEach(x=>{x.disabled=false;x.classList.remove("placed")});return}
 if(b.dataset.action==="cipher-reset"){cipherStep=0;document.querySelectorAll("#cipherAnswer span").forEach(x=>x.textContent="_");$("#cipherFeedback").textContent="";const nextButton=$("#cipherNext");nextButton.disabled=true;nextButton.classList.add("hidden");return}
