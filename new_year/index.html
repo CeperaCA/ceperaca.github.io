@@ -22,8 +22,35 @@
 #seqChosen{display:flex;align-items:center;justify-content:center;width:min(100%,430px);height:430px;min-height:430px;aspect-ratio:1/1;margin:7px auto;background:linear-gradient(145deg,#f4fbff,#e2f4ff);border:3px dashed #9bc7e1;border-radius:16px;overflow:hidden}
 #seqChosen img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;margin:0 auto;border-radius:12px}
 }
+
+/* v0.51: reserve the exact square tree-image area before the first selection (desktop) */
+@media (min-width:621px){
+  .task #seqChosen{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    width:430px;
+    min-width:430px;
+    height:430px;
+    min-height:430px;
+    flex:0 0 430px;
+    aspect-ratio:1 / 1;
+    margin:7px auto;
+    overflow:hidden;
+  }
+  #seqChosen img{
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:none;
+    max-height:none;
+    aspect-ratio:1 / 1;
+    object-fit:contain;
+  }
+}
 </style></head><body><div class="snow" id="snow"></div><div class="app">
-<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.50</span></div></header><main>
+<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.51</span></div></header><main>
 <section class="screen active"><div class="panel"><h1>Новогодний переполох!</h1><img class="screen-art" src="assets/start.webp" alt="Дед Мороз, Снегурочка и Вьюговей"><p>В мастерской Деда Мороза исчезла волшебная карта. Без неё подарки не найдут дорогу к детям!</p><p><b>Правило команды:</b> сначала обсудите задание, затем капитан озвучивает ответ. Важно объяснить свой выбор!</p><div class="btnrow"><button class="primary" data-action="next">Начать приключение</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Срочное дело!</h2><div class="letter-message"><p><b>«Дорогие ребята!</b></p><p>В нашей новогодней мастерской случилась беда. Ночью проказник Вьюговей налетел на мастерскую, перепутал волшебные знаки и разорвал карту, по которой сани находят дорогу к домам.</p><p>Подарки уже готовы, олени ждут сигнала, а праздничные часы неумолимо идут! Только дружная, внимательная и сообразительная команда сможет восстановить карту.</p><p>Вас ждут загадки, шифры, поиски, испытания на память и смекалку. Не спешите: внимательно рассматривайте картинки, обсуждайте решения и помогайте друг другу.</p><p><b>Я верю, что у вас всё получится! Спасите Новый год!</b><br>Ваш Дедушка Мороз 🎅»</p></div><div class="btnrow"><button class="primary" data-action="next">Берёмся за дело!</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Праздник путешествует по миру</h2>
