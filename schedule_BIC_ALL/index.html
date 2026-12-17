@@ -11,7 +11,8 @@ header,nav,.line,article{display:flex;align-items:center;gap:12px}
 header{margin-bottom:26px}
 strong{background:#154cbe;color:white;border-radius:12px;padding:10px 12px;letter-spacing:1px}
 h1{font-size:clamp(20px,4vw,30px);margin:0;letter-spacing:-.7px}
-a{margin-left:auto;color:#164eae;font-size:14px}
+header span{margin-left:auto;color:#546782;font-size:13px;white-space:nowrap}
+p:empty{display:none}
 section,.day{background:white;border:1px solid #dfe5ef;border-radius:18px;overflow:hidden}
 section{padding:18px}
 nav{background:#edf1f8;padding:4px;border-radius:12px;gap:3px}
@@ -37,7 +38,7 @@ main{padding:18px 10px}section{padding:9px}nav button{font-size:clamp(11px,3.3vw
 .line{gap:7px}input{flex-basis:100%}article{padding:14px 12px;gap:6px;display:grid;grid-template-columns:1fr auto}article div{grid-column:1/-1}time small{display:inline;margin-left:10px}em{grid-area:1/2}header{gap:8px;margin-bottom:16px}}
 </style>
 <main>
-<header><strong>БИК</strong><h1>Расписание</h1><a href="https://docs.google.com/spreadsheets/d/1Qni0lEu3XJhsOtzH6cvxcfPIt77mkBitNUO9yWOM5uQ/edit" target="_blank" rel="noopener">Таблица ↗</a></header>
+<header><strong>БИК</strong><h1>Расписание</h1><span>Версия 0.2</span></header>
 <section>
 <nav><button aria-pressed="true">Группы</button><button>Преподаватели</button><button>Аудитории</button></nav>
 <div class="line"><input type="search" aria-label="Поиск"><select aria-label="Выбор расписания"></select><button id="reload">Обновить</button></div>
@@ -49,6 +50,15 @@ const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav bu
 const search=$('input'), list=$('select'), result=$('#result'), statusLine=$('p')
 const courses=['1 курс','2 курс','3 курс','4 и 5 курс']
 let mode=0, lessons=[], groups=new Set(), chosen=['','',''], request=0
+const storageKey='bic.schedule.selection'
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey))
+  if([0,1,2].includes(saved?.mode)) mode=saved.mode
+  chosen=chosen.map((_,i)=>typeof saved?.chosen?.[i]==='string'?saved.chosen[i]:'')
+}catch{}
+function saveSelection(){
+  try{localStorage.setItem(storageKey,JSON.stringify({mode,chosen}))}catch{}
+}
 function loadSheet(sheet){
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script'), name='receive'+(++request)
@@ -100,6 +110,7 @@ function draw(){
   result.replaceChildren()
   if(!list.value){if(groups.size)add(result,'p','Совпадений нет');return}
   chosen[mode]=list.value
+  saveSelection()
   add(result,'h2',(mode===2?'Аудитория ':'')+list.value)
   const days=new Map()
   for(const item of lessons){
@@ -135,6 +146,7 @@ function options(){
 }
 tabs.forEach((tab,i)=>tab.onclick=()=>{
   mode=i
+  saveSelection()
   tabs.forEach((t,j)=>t.setAttribute('aria-pressed',j===i))
   search.value=''
   options()
@@ -153,10 +165,10 @@ async function refresh(){
     options()
   }
   statusLine.textContent=failed.length?'Не удалось загрузить: '+failed.join(', ')+'. '+(failed.length===4&&groups.size?'Показаны прежние данные. ':'')+'Попробуйте обновить страницу.':
-    groups.size+' групп · '+new Set(lessons.map(x=>x.day)).size+' дн. в таблице · Загружено в '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})
+    ''
   $('#reload').disabled=false
 }
-options()
+tabs[mode].click()
 $('#reload').onclick=refresh
 refresh()
 </script>
