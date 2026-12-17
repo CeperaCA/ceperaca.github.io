@@ -36,11 +36,16 @@ em{display:inline-block;background:#def6f0;color:#086655;border-radius:7px;paddi
 @media(max-width:620px){
 main{padding:18px 10px}section{padding:9px}nav button{font-size:clamp(11px,3.3vw,15px);padding:11px 3px}
 .line{gap:7px}input{flex-basis:100%}article{padding:14px 12px;gap:6px;display:grid;grid-template-columns:1fr auto}article div{grid-column:1/-1}time small{display:inline;margin-left:10px}em{grid-area:1/2}header{gap:8px;margin-bottom:16px}}
+#years{display:flex;gap:5px;margin-top:14px}
+#years[hidden]{display:none}
+#years button{flex:1;padding:8px 0;font-size:clamp(12px,3.4vw,15px)}
+#years [aria-pressed=true]{background:#e6efff;border-color:#154cbe;color:#154cbe;font-weight:600}
 </style>
 <main>
-<header><strong>БИК</strong><h1>Расписание</h1><span>Версия 0.2</span></header>
+<header><strong>БИК</strong><h1>Расписание</h1><span>Версия 0.3</span></header>
 <section>
 <nav><button aria-pressed="true">Группы</button><button>Преподаватели</button><button>Аудитории</button></nav>
+<div id="years" role="group" aria-label="Курс"></div>
 <div class="line"><input type="search" aria-label="Поиск"><select aria-label="Выбор расписания"></select><button id="reload">Обновить</button></div>
 </section>
 <p role="status"></p><div id="result"></div>
@@ -134,12 +139,25 @@ function draw(){
     }
   }
 }
+const years=$('#years')
+let year=/^[1-5]/.test(chosen[0])?chosen[0][0]:'1'
+for(const n of '12345'){
+  const button=add(years,'button',n+' курс')
+  button.onclick=()=>{
+    year=n
+    search.value=''
+    options()
+  }
+}
 function options(){
+  years.hidden=mode!==0
+  Array.from(years.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i+1===Number(year)))
   search.placeholder=['Поиск группы','Поиск по фамилии','Поиск аудитории'][mode]
   const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[\s.‒–-]/g,'')
   const values=mode?new Set(lessons.map(x=>x[keys[mode]]).filter(Boolean)):groups
   list.replaceChildren()
   for(const v of [...values].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))){
+    if(mode===0&&!v.startsWith(year))continue
     if(norm(v).includes(norm(search.value)))list.add(new Option(v,v,false,v===chosen[mode]))
   }
   draw()
