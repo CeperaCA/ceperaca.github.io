@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расписание БИК</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172946;font:16px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 60px}
+header,nav,.line,article{display:flex;align-items:center;gap:12px}
+header{margin-bottom:26px}
+strong{background:#154cbe;color:white;border-radius:12px;padding:10px 12px;letter-spacing:1px}
+h1{font-size:clamp(20px,4vw,30px);margin:0;letter-spacing:-.7px}
+a{margin-left:auto;color:#164eae;font-size:14px}
+section,.day{background:white;border:1px solid #dfe5ef;border-radius:18px;overflow:hidden}
+section{padding:18px}
+nav{background:#edf1f8;padding:4px;border-radius:12px;gap:3px}
+button,input,select{font:inherit;color:inherit;padding:11px;border:1px solid #ccd6e5;background:white;border-radius:9px;min-width:0}
+button,select{cursor:pointer}
+nav button{flex:1;background:none;border:none;font-weight:600}
+nav [aria-pressed=true]{color:white;background:#154cbe}
+.line{margin-top:16px;flex-wrap:wrap}
+input,select{flex:1;width:100%}
+button:hover{color:#154cbe;background:#e1ebff}
+p{font-size:14px;color:#516480;margin:14px 2px}
+h2{font-size:23px;margin:26px 0 12px}
+.day{margin-bottom:18px}
+h3{margin:0;padding:14px 20px;font-size:17px;background:#e6efff;color:#174894}
+h3:first-letter{text-transform:uppercase}
+article{padding:17px 20px;align-items:start;border-top:1px solid #edf1f7}
+time{font-size:14px;flex:0 0 135px;font-variant-numeric:tabular-nums}
+small{display:block;color:#546782;margin-top:5px;font-size:14px}
+b{font-weight:620;overflow-wrap:anywhere}
+em{display:inline-block;background:#def6f0;color:#086655;border-radius:7px;padding:4px 9px;font-style:normal;font-weight:600;font-size:14px;margin-left:auto;white-space:nowrap}
+@media(max-width:620px){
+main{padding:18px 10px}section{padding:9px}nav button{font-size:clamp(11px,3.3vw,15px);padding:11px 3px}
+.line{gap:7px}input{flex-basis:100%}article{padding:14px 12px;gap:6px;display:grid;grid-template-columns:1fr auto}article div{grid-column:1/-1}time small{display:inline;margin-left:10px}em{grid-area:1/2}header{gap:8px;margin-bottom:16px}}
+</style>
+<main>
+<header><strong>БИК</strong><h1>Расписание</h1><a href="https://docs.google.com/spreadsheets/d/1Qni0lEu3XJhsOtzH6cvxcfPIt77mkBitNUO9yWOM5uQ/edit" target="_blank" rel="noopener">Таблица ↗</a></header>
+<section>
+<nav><button aria-pressed="true">Группы</button><button>Преподаватели</button><button>Аудитории</button></nav>
+<div class="line"><input type="search" aria-label="Поиск"><select aria-label="Выбор расписания"></select><button id="reload">Обновить</button></div>
+</section>
+<p role="status"></p><div id="result"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')]
+const search=$('input'), list=$('select'), result=$('#result'), statusLine=$('p')
+const courses=['1 курс','2 курс','3 курс','4 и 5 курс']
+let mode=0, lessons=[], groups=new Set(), chosen=['','',''], request=0
+function loadSheet(sheet){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script'), name='receive'+(++request)
+    function finish(rows){
+      clearTimeout(timer)
+      script.remove()
+      delete window[name]
+      if(rows?.length>1 && rows[0].c.slice(3).some(x=>x?.v)) resolve(rows)
+      else reject(Error(sheet))
+    }
+    const timer=setTimeout(()=>finish(),30000)
+    window[name]=data=>finish(data.table?.rows)
+    script.onerror=()=>finish()
+    script.src='https://docs.google.com/spreadsheets/d/1Qni0lEu3XJhsOtzH6cvxcfPIt77mkBitNUO9yWOM5uQ/gviz/tq?headers=0&tqx=responseHandler:'+name+'&sheet='+encodeURIComponent(sheet)+'&t='+Date.now()
+    document.head.append(script)
+  })
+}
+function parse(rows){
+  const [head,...body]=rows.map(r=>r.c.map(x=>String(x?.f??x?.v??'').replace(/\s+/g,' ').trim()))
+  head.slice(3).filter(Boolean).forEach(g=>groups.add(g))
+  let day=''
+  for(const row of body){
+    if(row[0]) day=row[0]
+    if(!day||!row[1]) continue
+    row.forEach((value,i)=>{
+      if(i<3||!head[i]||!value)return
+      const slot={day,num:row[1],time:row[2].replace(' ','–'),group:head[i]}
+      const parts=value.split(/\s*\/\s*(?=(?:\(\dп\)\s*)?[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]\.)/u)
+      let subject=''
+      for(const part of parts){
+        const m=part.match(/([А-ЯЁ][а-яё-]+)\s+([А-ЯЁ])\.\s*([А-ЯЁ])\./u)
+        const room=part.match(/\((\d{3,5}[а-яА-Я]?|\d+[СC]|УСК)\)/i)?.[1]||''
+        let title=m?part.slice(0,m.index).trim():part
+        if(!title||/^\(\dп\)$/.test(title)) title=(subject+' '+title).trim()
+        subject=title.replace(/\s*\(\dп\)$/,'')
+        lessons.push({...slot,title,teacher:m?m[1]+' '+m[2]+'.'+m[3]+'.':'',room})
+      }
+    })
+  }
+}
+function add(parent,tag,text){
+  const el=document.createElement(tag)
+  el.textContent=text
+  parent.append(el)
+  return el
+}
+const keys=['group','teacher','room']
+function draw(){
+  result.replaceChildren()
+  if(!list.value){if(groups.size)add(result,'p','Совпадений нет');return}
+  chosen[mode]=list.value
+  add(result,'h2',(mode===2?'Аудитория ':'')+list.value)
+  const days=new Map()
+  for(const item of lessons){
+    if(item[keys[mode]]!==list.value) continue
+    if(!days.has(item.day))days.set(item.day,[])
+    days.get(item.day).push(item)
+  }
+  if(!days.size)add(result,'p','На доступные даты занятий нет.')
+  const stamp=d=>d.match(/\d+\.\d+\.\d+/)?.[0].split('.').reverse().join('')||'0'
+  for(const [day,items] of [...days].sort(([a],[b])=>stamp(a)-stamp(b))){
+    const box=add(result,'div','')
+    box.className='day'
+    add(box,'h3',day)
+    for(const x of items.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99','ru',{numeric:true})||a.num-b.num)){
+      const line=add(box,'article','')
+      add(add(line,'time',x.time),'small',x.num+' пара')
+      const info=add(line,'div','')
+      add(info,'b',x.title)
+      add(info,'small',[mode?x.group:'',mode!==1?x.teacher:''].filter(Boolean).join(' · '))
+      if(mode!==2&&x.room)add(line,'em','Ауд. '+x.room)
+    }
+  }
+}
+function options(){
+  search.placeholder=['Поиск группы','Поиск по фамилии','Поиск аудитории'][mode]
+  const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[\s.‒–-]/g,'')
+  const values=mode?new Set(lessons.map(x=>x[keys[mode]]).filter(Boolean)):groups
+  list.replaceChildren()
+  for(const v of [...values].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))){
+    if(norm(v).includes(norm(search.value)))list.add(new Option(v,v,false,v===chosen[mode]))
+  }
+  draw()
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+  mode=i
+  tabs.forEach((t,j)=>t.setAttribute('aria-pressed',j===i))
+  search.value=''
+  options()
+})
+search.oninput=options
+list.onchange=draw
+async function refresh(){
+  $('#reload').disabled=true
+  statusLine.textContent='Загружаем расписание…'
+  const data=await Promise.allSettled(courses.map(loadSheet))
+  const failed=courses.filter((_,i)=>data[i].status==='rejected')
+  if(failed.length<courses.length){
+    groups.clear()
+    lessons=[]
+    data.forEach(d=>{if(d.value)parse(d.value)})
+    options()
+  }
+  statusLine.textContent=failed.length?'Не удалось загрузить: '+failed.join(', ')+'. '+(failed.length===4&&groups.size?'Показаны прежние данные. ':'')+'Попробуйте обновить страницу.':
+    groups.size+' групп · '+new Set(lessons.map(x=>x.day)).size+' дн. в таблице · Загружено в '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})
+  $('#reload').disabled=false
+}
+options()
+$('#reload').onclick=refresh
+refresh()
+</script>
+</html>
