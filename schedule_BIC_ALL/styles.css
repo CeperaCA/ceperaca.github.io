@@ -59,22 +59,31 @@ p{font-size:14px;color:var(--hint);margin:14px 2px}
 .empty img{display:block;width:min(216px,60%);height:auto;margin:auto}
 .empty p{margin:10px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
 footer{display:none}
-.winter body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
-.winter main{width:100%;margin:0 auto}
-.winter footer{
-  --bank:clamp(60px,14vw,154px);
-  --fir:clamp(86px,16vw,172px);
-  display:block;margin-top:auto;pointer-events:none;position:relative;z-index:3;
-  height:calc(var(--fir) + var(--bank)*.32);
+.winter{
+  --bank:min(clamp(60px,12vw,134px),16vh);
+  --fir:min(clamp(86px,14vw,156px),19vh);
+  --scene:calc(var(--fir) + var(--bank)*.26);
+  scroll-padding-bottom:var(--scene);
 }
-.winter footer::before{
+.winter body{min-height:100vh;min-height:100svh}
+.winter body::after{content:'';display:block;height:var(--scene)}
+.winter footer{
+  display:block;position:fixed;inset:auto 0 0;z-index:3;
+  height:var(--scene);pointer-events:none;user-select:none;
+}
+.winter footer::before,.winter footer::after{
   content:'';position:absolute;inset:auto 0 0;height:var(--bank);
   background:url("snow.svg") center bottom / 100% 100% no-repeat;
 }
-.dark.winter footer::before{filter:brightness(.81)}
-footer img{position:absolute;height:auto;filter:drop-shadow(0 3px 4px #203e662e)}
-#tree{width:var(--fir);right:2%;bottom:calc(var(--bank)*.32)}
-#snowman{width:calc(var(--fir)*.81);left:3%;bottom:calc(var(--bank)*.29)}
+.winter footer::after{
+  height:calc(var(--bank)*.42);
+  transform:scaleX(-1);
+  mask-image:linear-gradient(to right,#000 12%,transparent 30%,transparent 70%,#000 88%);
+}
+.dark.winter footer::before,.dark.winter footer::after{filter:brightness(.81)}
+footer img{position:absolute;height:auto;filter:drop-shadow(1px 3px 3px #26486f55)}
+#tree{width:var(--fir);right:2%;bottom:calc(var(--bank)*.26)}
+#snowman{width:calc(var(--fir)*.81);left:3%;bottom:calc(var(--bank)*.21)}
 .empty .holiday-cat,.winter .empty img:first-child{display:none}
 .winter .empty .holiday-cat{display:block}
 h3{margin:0;padding:14px 20px;font-size:17px;background:var(--tint);color:var(--accent)}
