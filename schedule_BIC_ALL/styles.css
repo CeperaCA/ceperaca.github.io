@@ -35,7 +35,7 @@
 input::placeholder{color:var(--muted);opacity:1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:28px 18px 60px}
+main{max-width:980px;margin:auto;padding:28px 18px 12px}
 header,nav,.line,article{display:flex;align-items:center;gap:12px}
 header{margin-bottom:14px}
 header img{object-fit:contain}
@@ -54,7 +54,19 @@ input{width:100%}
 button:hover{color:var(--blue);background:var(--hover)}
 p{font-size:14px;color:var(--hint);margin:14px 2px}
 #result{margin-top:14px}
-.day{margin-bottom:18px}
+.day:not(:last-child){margin-bottom:18px}
+.empty{text-align:center;padding:clamp(12px,4vh,36px) 0}
+.empty img{display:block;width:min(216px,60%);height:auto;margin:auto}
+.empty p{margin:10px 0 0;font-size:18px;font-weight:600;color:var(--ink)}
+footer{display:none}
+.winter body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.winter main{width:100%;margin:0 auto}
+.winter footer{
+  display:block;margin-top:auto;pointer-events:none;
+  --snow-top:#fff;--snow-base:#c6e4f8;--snow-back:#a9d4f1;
+}
+.dark.winter footer{--snow-top:#aecfee;--snow-base:#426497;--snow-back:#375580}
+footer svg{display:block;width:100%;height:clamp(58px,9vw,112px)}
 h3{margin:0;padding:14px 20px;font-size:17px;background:var(--tint);color:var(--accent)}
 h3:first-letter{text-transform:uppercase}
 article{padding:17px 20px;align-items:start;border-top:1px solid var(--line)}
@@ -63,7 +75,7 @@ small{display:block;color:var(--muted);margin-top:5px;font-size:14px}
 b{font-weight:620;overflow-wrap:anywhere}
 em{display:inline-block;background:var(--mint);color:var(--green);border-radius:7px;padding:4px 9px;font-style:normal;font-weight:600;font-size:14px;margin-left:auto;white-space:nowrap}
 @media(max-width:620px){
-main{padding:18px 10px}header img{width:42px;height:42px}h1{font-size:clamp(16px,5vw,20px)}header span{font-size:11px}section{padding:6px}nav button{font-size:clamp(11px,3.3vw,15px);padding:8px 2px}
+main{padding:18px 10px 12px}header img{width:42px;height:42px}h1{font-size:clamp(16px,5vw,20px)}header span{font-size:11px}section{padding:6px}nav button{font-size:clamp(11px,3.3vw,15px);padding:8px 2px}
 .line{gap:7px}input{font-size:16px}header{gap:5px;margin-bottom:16px}}
 #years{display:flex;gap:5px;margin-top:7px}
 #years[hidden]{display:none}
@@ -129,7 +141,7 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
 
 #tree{display:none}
 .winter #tree{display:block;flex:none}
-.winter:not(.dark) body{background:linear-gradient(145deg,#c3e6fb,#eaf6ff 50%,#cde9f9);min-height:100vh}
+.winter:not(.dark) body{background:linear-gradient(145deg,#c3e6fb,#eaf6ff 50%,#cde9f9);}
 .winter:not(.dark) h3{background:linear-gradient(105deg,#d1edff,#b9e3fa);color:#094777}
 .winter:not(.dark) h3::after{color:#126291}
 .winter:not(.dark) section,.winter:not(.dark) .day{border-color:#a6cde7}
