@@ -57,7 +57,7 @@ function dateKey(label){
   return year*10000+Number(m[2])*100+Number(m[1])
 }
 function roomName(value){
-  if(value==='14097')return ''
+  if(value==='14079')return ''
   return value.replace(/^2c$/i,'2С')
 }
 chosen[2]=roomName(chosen[2])
@@ -102,7 +102,6 @@ function draw(){
   if(!selected){if(groups.size)add(result,'p','Совпадений нет');return}
   chosen[mode]=selected
   saveSelection()
-  add(result,'h2',(mode===2?'Аудитория ':'')+selected)
   const days=new Map()
   for(const item of lessons){
     if(item.date<displayedDate||item[keys[mode]]!==selected) continue
@@ -127,8 +126,8 @@ function draw(){
       const info=add(line,'div','')
       info.className='info'
       add(info,'b',x.title)
-      add(info,'small',[mode?x.group:'',mode!==1?x.teacher:''].filter(Boolean).join(' · '))
-      if(mode!==2&&x.room)add(line,'em','Ауд. '+x.room)
+      add(info,'small',[x.group,x.teacher].filter(Boolean).join(' · '))
+      if(x.room)add(line,'em','Ауд. '+x.room)
     }
   }
 }
@@ -209,10 +208,38 @@ $('#expand').onclick=()=>{
 list.onmousedown=e=>e.preventDefault()
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#picker'))closeMenu()})
 search.onblur=()=>{if(!list.hidden)closeMenu()}
+function prepareWinter(){
+  if($('#snow'))return
+  const snow=add(document.body,'div','')
+  snow.id='snow'
+  snow.setAttribute('aria-hidden','true')
+  for(let i=0;i<42;i++){
+    const flake=add(snow,'span',['❄︎','❅','❆'][i%3])
+    flake.style.left=(i*37%100)+'%'
+    flake.style.fontSize=(12+i*7%16)+'px'
+    flake.style.animationDuration=(10+i*7%13)+'s'
+    flake.style.animationDelay=-(i*3.71%22)+'s'
+    flake.style.setProperty('--drift',(i%2?1:-1)*(20+i%6*10)+'px')
+  }
+  const lights=add($('header'),'div','')
+  lights.id='lights'
+  lights.setAttribute('aria-hidden','true')
+  for(let i=0;i<8;i++){
+    const arc=add(lights,'div','')
+    for(let j=0;j<5;j++){
+      const bulb=add(arc,'i','')
+      bulb.style.left=(10+20*j)+'%'
+      bulb.style.top=[6,11,12,11,6][j]+'px'
+      bulb.style.setProperty('--bulb',['#ff525e','#ffc338','#17c898','#5caaff'][(i*5+j)%4])
+      bulb.style.animationDelay=-(i*5+j)*0.43+'s'
+    }
+  }
+}
 for(const [id,style] of [['theme','dark'],['winter','winter']]){
   const button=$('#'+id)
   const key='bic.schedule.'+style
   function apply(on){
+    if(on&&style==='winter')prepareWinter()
     document.documentElement.classList.toggle(style,on)
     button.setAttribute('aria-pressed',String(on))
   }
