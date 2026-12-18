@@ -73,7 +73,7 @@ main{padding:18px 10px}header img{width:42px;height:42px}h1{font-size:clamp(16px
 header button,article strong{display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none;border-radius:12px}
 button svg{display:block;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header [aria-pressed=true]{color:var(--blue);background:var(--tint);border-color:var(--blue)}
-.dark header img{background:white;border-radius:12px;padding:3px}
+header img:first-child{background:white;border-radius:12px;padding:3px}
 #picker{flex:1;min-width:0;position:relative}
 #picker input{padding-right:36px}
 #expand,#reload{display:grid;place-items:center;color:var(--blue)}
@@ -96,18 +96,19 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
 #snow,#lights{display:none;pointer-events:none;user-select:none}
 .winter header{position:relative;padding-top:34px}
 .winter #lights{display:flex;position:absolute;inset:0 0 auto;height:30px;overflow:hidden}
-#lights div{position:relative;min-width:132px;flex:1}
+#lights div{position:relative;min-width:128px;flex:1}
 #lights div::before{content:'';position:absolute;inset:-18px -2px auto;height:30px;border-radius:50%;border-bottom:2px solid #547786}
-#lights i{position:absolute;width:8px;height:11px;margin:4px 0 0 -4px;border-radius:45% 45% 60% 60%;background:radial-gradient(circle at 35% 29%,white,transparent 36%),var(--bulb);box-shadow:0 0 9px var(--bulb);animation:glow 2.6s ease-in-out infinite alternate}
+#lights i{position:absolute;width:8px;height:11px;margin:4px 0 0 -4px;border-radius:45% 45% 60% 60%;background:radial-gradient(circle at 35% 29%,white,transparent 36%),var(--bulb);box-shadow:0 0 9px var(--bulb)}
+#lights div:nth-child(odd) i:nth-child(3){animation:glow 2.6s ease-in-out infinite alternate}
 #lights i::before{content:'';position:absolute;top:-3px;left:1px;width:6px;height:4px;background:#486775;border-radius:2px}
-@keyframes glow{0%,20%{opacity:.62;box-shadow:none}80%,100%{opacity:1;box-shadow:0 0 10px 1px var(--bulb)}}
+@keyframes glow{from{opacity:.52}to{opacity:1}}
 .winter #snow{display:block;position:fixed;inset:0;overflow:hidden;z-index:2}
-#snow span{position:absolute;top:-40px;color:#5198ce;opacity:.24;font-family:"Segoe UI Symbol",sans-serif;animation:fall linear infinite}
-.dark #snow span{color:#cff2ff}
+#snow span{position:absolute;top:-40px;color:#196bb6;opacity:.36;font-family:"Segoe UI Symbol",sans-serif;animation:fall linear infinite}
+.dark #snow span{color:#cff2ff;opacity:.24}
 @keyframes fall{50%{transform:translate(var(--drift),50vh) rotate(140deg)}100%{transform:translate(0,calc(100vh + 60px)) rotate(300deg)}}
 @media(max-width:620px){#snow span:nth-child(even){display:none}}
 @media(prefers-reduced-motion:reduce){
-  #lights i,#snow span,#reload:disabled svg{animation:none}
+  #lights div:nth-child(odd) i:nth-child(3),#snow span,#reload:disabled svg{animation:none}
   .winter #snow{display:none}
   #expand svg{transition:none}
 }
@@ -124,4 +125,22 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
   .info{grid-column:2/-1;font-size:15px}
   em{grid-area:1/3;font-size:13px}
   .times{min-width:0}
+}
+
+#tree{display:none}
+.winter #tree{display:block;flex:none}
+.winter:not(.dark) body{background:linear-gradient(145deg,#c3e6fb,#eaf6ff 50%,#cde9f9);min-height:100vh}
+.winter:not(.dark) h3{background:linear-gradient(105deg,#d1edff,#b9e3fa);color:#094777}
+.winter:not(.dark) h3::after{color:#126291}
+.winter:not(.dark) section,.winter:not(.dark) .day{border-color:#a6cde7}
+@media(max-width:620px){
+  .winter header{grid-template-columns:auto 1fr auto auto auto}
+  .winter #tree{grid-column:3;width:clamp(46px,16vw,72px);height:auto}
+  .winter #theme{grid-column:4}
+  .winter #winter{grid-column:5}
+}
+@media(max-width:359px){
+  .winter header{column-gap:3px}
+  .winter header button{width:34px}
+  .winter h1{font-size:15px}
 }
