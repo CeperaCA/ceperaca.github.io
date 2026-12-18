@@ -63,10 +63,12 @@ footer{display:none}
 .winter main{width:100%;margin:0 auto}
 .winter footer{
   display:block;margin-top:auto;pointer-events:none;
-  --snow-top:#fff;--snow-base:#c6e4f8;--snow-back:#a9d4f1;
+  height:clamp(74px,18vw,200px);
+  background:url("snow.svg") center bottom / 100% 100% no-repeat;
 }
-.dark.winter footer{--snow-top:#aecfee;--snow-base:#426497;--snow-back:#375580}
-footer svg{display:block;width:100%;height:clamp(58px,9vw,112px)}
+.dark.winter footer{filter:brightness(.81)}
+.empty .holiday-cat,.winter .empty img:first-child{display:none}
+.winter .empty .holiday-cat{display:block}
 h3{margin:0;padding:14px 20px;font-size:17px;background:var(--tint);color:var(--accent)}
 h3:first-letter{text-transform:uppercase}
 article{padding:17px 20px;align-items:start;border-top:1px solid var(--line)}
@@ -155,4 +157,16 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
   .winter header{column-gap:3px}
   .winter header button{width:34px}
   .winter h1{font-size:15px}
+}
+
+:root{--thumb:#6885b6}
+.dark{--thumb:#779bd2}
+:root,#choices{scrollbar-color:var(--thumb) var(--rail);scrollbar-width:thin}
+@supports not (scrollbar-color:auto){
+  :root::-webkit-scrollbar,#choices::-webkit-scrollbar{width:12px;height:12px}
+  :root::-webkit-scrollbar-track,#choices::-webkit-scrollbar-track{background:var(--rail)}
+  :root::-webkit-scrollbar-thumb,#choices::-webkit-scrollbar-thumb{
+    border-radius:12px;border:3px solid var(--rail);background:var(--thumb)
+  }
+  :root::-webkit-scrollbar-thumb:hover,#choices::-webkit-scrollbar-thumb:hover{background:var(--blue)}
 }
