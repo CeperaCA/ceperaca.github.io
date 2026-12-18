@@ -62,11 +62,19 @@ footer{display:none}
 .winter body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .winter main{width:100%;margin:0 auto}
 .winter footer{
-  display:block;margin-top:auto;pointer-events:none;
-  height:clamp(74px,18vw,200px);
+  --bank:clamp(60px,14vw,154px);
+  --fir:clamp(86px,16vw,172px);
+  display:block;margin-top:auto;pointer-events:none;position:relative;z-index:3;
+  height:calc(var(--fir) + var(--bank)*.32);
+}
+.winter footer::before{
+  content:'';position:absolute;inset:auto 0 0;height:var(--bank);
   background:url("snow.svg") center bottom / 100% 100% no-repeat;
 }
-.dark.winter footer{filter:brightness(.81)}
+.dark.winter footer::before{filter:brightness(.81)}
+footer img{position:absolute;height:auto;filter:drop-shadow(0 3px 4px #203e662e)}
+#tree{width:var(--fir);right:2%;bottom:calc(var(--bank)*.32)}
+#snowman{width:calc(var(--fir)*.81);left:3%;bottom:calc(var(--bank)*.29)}
 .empty .holiday-cat,.winter .empty img:first-child{display:none}
 .winter .empty .holiday-cat{display:block}
 h3{margin:0;padding:14px 20px;font-size:17px;background:var(--tint);color:var(--accent)}
@@ -108,9 +116,9 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
 .times{font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;min-width:110px;white-space:nowrap}
 .info{min-width:0}
 #snow,#lights{display:none;pointer-events:none;user-select:none}
-.winter header{position:relative;padding-top:34px}
-.winter #lights{display:flex;position:absolute;inset:0 0 auto;height:30px;overflow:hidden}
-#lights div{position:relative;min-width:128px;flex:1}
+
+.winter #lights{display:flex;position:absolute;inset:-3px 0 auto;height:30px;overflow:hidden}
+#lights div{position:relative;min-width:0;flex:1}
 #lights div::before{content:'';position:absolute;inset:-18px -2px auto;height:30px;border-radius:50%;border-bottom:2px solid #547786}
 #lights i{position:absolute;width:8px;height:11px;margin:4px 0 0 -4px;border-radius:45% 45% 60% 60%;background:radial-gradient(circle at 35% 29%,white,transparent 36%),var(--bulb);box-shadow:0 0 9px var(--bulb)}
 #lights div:nth-child(odd) i:nth-child(3){animation:glow 2.6s ease-in-out infinite alternate}
@@ -141,24 +149,11 @@ article strong{background:var(--tint);color:var(--accent);font-size:21px}
   .times{min-width:0}
 }
 
-#tree{display:none}
-.winter #tree{display:block;flex:none}
 .winter:not(.dark) body{background:linear-gradient(145deg,#c3e6fb,#eaf6ff 50%,#cde9f9);}
 .winter:not(.dark) h3{background:linear-gradient(105deg,#d1edff,#b9e3fa);color:#094777}
 .winter:not(.dark) h3::after{color:#126291}
 .winter:not(.dark) section,.winter:not(.dark) .day{border-color:#a6cde7}
-@media(max-width:620px){
-  .winter header{grid-template-columns:auto 1fr auto auto auto}
-  .winter #tree{grid-column:3;width:clamp(46px,16vw,72px);height:auto}
-  .winter #theme{grid-column:4}
-  .winter #winter{grid-column:5}
-}
-@media(max-width:359px){
-  .winter header{column-gap:3px}
-  .winter header button{width:34px}
-  .winter h1{font-size:15px}
-}
-
+@media(max-width:620px){.winter #lights{transform:scaleY(.75);transform-origin:top}}
 :root{--thumb:#6885b6}
 .dark{--thumb:#779bd2}
 :root,#choices{scrollbar-color:var(--thumb) var(--rail);scrollbar-width:thin}
