@@ -226,19 +226,25 @@ function prepareWinter(){
     flake.style.animationDelay=-(i*3.71%22)+'s'
     flake.style.setProperty('--drift',(i%2?1:-1)*(20+i%6*10)+'px')
   }
-  const lights=add($('header'),'div','')
+  const lights=add(document.body,'div','')
   lights.id='lights'
   lights.setAttribute('aria-hidden','true')
-  for(let i=0;i<7;i++){
-    const arc=add(lights,'div','')
-    for(let j=0;j<5;j++){
-      const bulb=add(arc,'i','')
-      bulb.style.left=(10+20*j)+'%'
-      bulb.style.top=[6,11,12,11,6][j]+'px'
-      bulb.style.setProperty('--bulb',['#ff525e','#ffc338','#17c898','#5caaff'][(i*5+j)%4])
-      bulb.style.animationDelay=-(i*5+j)*0.43+'s'
+  function fitLights(){
+    const count=Math.max(2,Math.round(lights.clientWidth/148))
+    while(lights.childElementCount>count)lights.lastChild.remove()
+    for(let i=lights.childElementCount;i<count;i++){
+      const arc=add(lights,'div','')
+      for(let j=0;j<5;j++){
+        const bulb=add(arc,'i','')
+        bulb.style.left=(10+20*j)+'%'
+        bulb.style.top=[6,11,12,11,6][j]+'px'
+        bulb.style.setProperty('--bulb',['#ff525e','#ffc338','#17c898','#5caaff'][(i*5+j)%4])
+        bulb.style.animationDelay=-(i*5+j)*0.43+'s'
+      }
     }
   }
+  fitLights()
+  new ResizeObserver(fitLights).observe(lights)
 }
 for(const [id,style] of [['theme','dark'],['winter','winter']]){
   const button=$('#'+id)
