@@ -111,7 +111,7 @@ function draw(){
   if(!days.size){
     const view=$('#empty-view')
     if(view)result.append(view.content.cloneNode(true))
-    else add(result,'p','Расписания пока нет.')
+    else add(result,'p','Расписания пока нет')
     return
   }
   for(const [day,items] of [...days].sort(([a],[b])=>dateKey(a)-dateKey(b))){
