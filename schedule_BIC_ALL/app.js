@@ -108,7 +108,12 @@ function draw(){
     if(!days.has(item.day))days.set(item.day,[])
     days.get(item.day).push(item)
   }
-  if(!days.size)add(result,'p','Расписания пока нет.')
+  if(!days.size){
+    const view=$('#empty-view')
+    if(view)result.append(view.content.cloneNode(true))
+    else add(result,'p','Расписания пока нет.')
+    return
+  }
   for(const [day,items] of [...days].sort(([a],[b])=>dateKey(a)-dateKey(b))){
     const box=add(result,'div','')
     box.className='day'
