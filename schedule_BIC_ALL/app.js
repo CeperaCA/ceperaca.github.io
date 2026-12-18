@@ -213,9 +213,9 @@ function prepareWinter(){
   const snow=add(document.body,'div','')
   snow.id='snow'
   snow.setAttribute('aria-hidden','true')
-  for(let i=0;i<42;i++){
+  for(let i=0;i<16;i++){
     const flake=add(snow,'span',['❄︎','❅','❆'][i%3])
-    flake.style.left=(i*37%100)+'%'
+    flake.style.left=((i*37+3)%100)+'%'
     flake.style.fontSize=(12+i*7%16)+'px'
     flake.style.animationDuration=(10+i*7%13)+'s'
     flake.style.animationDelay=-(i*3.71%22)+'s'
@@ -224,7 +224,7 @@ function prepareWinter(){
   const lights=add($('header'),'div','')
   lights.id='lights'
   lights.setAttribute('aria-hidden','true')
-  for(let i=0;i<8;i++){
+  for(let i=0;i<7;i++){
     const arc=add(lights,'div','')
     for(let j=0;j<5;j++){
       const bulb=add(arc,'i','')
