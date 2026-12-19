@@ -71,7 +71,7 @@ tbody tr:last-child td{border-bottom:0}
 <body>
 <main>
 <header>
-  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.6</span></div>
+  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.7</span></div>
 </header>
 
 <section class="summary" aria-label="Сводка">
@@ -139,7 +139,7 @@ tbody tr:last-child td{border-bottom:0}
   <div class="help-text" id="help-history">История отсортирована по пробегу. Импорт CSV добавляет записи из файла к текущей истории; повторяющиеся записи с тем же пробегом пропускаются. Для переноса используйте CSV, экспортированный этим приложением.</div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Дата</th><th>Заправка</th><th>Пробег, км</th><th>Заправлено, л</th><th>Пробег за период, км</th><th>Расход, л/100 км</th><th></th></tr></thead>
+      <thead><tr><th>Дата</th><th>Пробег, км</th><th>Заправлено, л</th><th>Заправка</th><th>Пробег за период, км</th><th>Расход, л/100 км</th><th></th></tr></thead>
       <tbody id="recordsBody"></tbody>
     </table>
     <div class="empty" id="emptyState">Пока нет записей. Добавьте первую заправку выше.</div>
@@ -310,9 +310,9 @@ tbody tr:last-child td{border-bottom:0}
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${esc(new Date(item.date + 'T00:00:00').toLocaleDateString('ru-RU'))}</td>
-        <td>${esc(item.station || '—')}</td>
         <td>${fmt(item.odometer, 1)}</td>
         <td>${fmt(item.liters)}</td>
+        <td>${esc(item.station || '—')}</td>
         <td>${distance !== null && distance > 0 ? fmt(distance, 1) : '—'}</td>
         <td>${consumption !== null ? '<strong>' + fmt(consumption) + '</strong>' : '—'}</td>
         <td class="row-actions"><button class="danger" type="button" data-delete="${esc(item.id)}" aria-label="Удалить запись">Удалить</button></td>`;
