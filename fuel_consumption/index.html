@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>Расход бензина</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231d4ed8%22/%3E%3Cpath d=%22M17 49V16h22v33M13 49h30M22 22h12v10H22zM39 25h5l5 6v12a4 4 0 0 0 8 0V30l-5-5%22 fill=%22none%22 stroke=%22white%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#68758a;--line:#e2e8f0;--blue:#2563eb;--blue2:#1d4ed8;--red:#dc2626;--green:#15803d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{width:min(980px,100%);margin:0 auto;padding:24px 16px 40px}
+header{margin-bottom:20px}
+h1{font-size:clamp(25px,5vw,34px);margin:0 0 5px}
+.subtitle{color:var(--muted);margin:0}
+.title-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.version{font-size:13px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:20px;padding:4px 9px}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 12px #1725540a}
+.metric-label{font-size:13px;color:var(--muted)}
+.metric{font-size:clamp(21px,4vw,28px);font-weight:750;margin-top:5px;font-variant-numeric:tabular-nums}
+.panel{margin-top:16px}
+.block-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.block-heading h2{margin:0}
+.help-button{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;background:#e8eef8;color:#1d4ed8;font-weight:800;font-size:15px}
+.help-text{display:none;margin:-3px 0 14px;padding:10px 12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px}
+.help-text.open{display:block}
+h2{font-size:19px;margin:0 0 14px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input{width:100%;min-height:46px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font:inherit;color:var(--text);background:white}
+input:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}
+button{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font:600 15px system-ui;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:hover{background:var(--blue2)}
+.secondary{background:#e8eef8;color:#24324a}.compact-button{min-height:32px;padding:6px 10px;font-size:13px;border-radius:8px}.danger{background:#fee2e2;color:#991b1b}
+.form-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#importFile{display:none}
+.hint{font-size:13px;color:var(--muted);margin:12px 0 0}
+.table-wrap{overflow-x:auto}
+.chart-wrap{position:relative;width:100%;height:250px}
+.chart-wrap canvas{display:block;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:650}
+td{font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.row-actions button{min-height:32px;padding:5px 9px;font-size:13px}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.table-head h2{margin:0}
+.small{font-size:12px;color:var(--muted)}
+.notice{margin-top:12px;padding:10px 12px;background:#eff6ff;border-radius:10px;color:#1e40af;font-size:13px}
+@media(max-width:650px){
+ main{padding:18px 12px 30px}
+ .summary{grid-template-columns:1fr 1fr}
+ form{grid-template-columns:1fr 1fr}
+ .form-actions{grid-column:1/-1}
+}
+@media(max-width:390px){form{grid-template-columns:1fr}.form-actions{grid-column:1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.4</span></div>
+</header>
+
+<section class="summary" aria-label="Сводка">
+  <div class="card"><div class="metric-label">Последний расход</div><div class="metric" id="lastConsumption">—</div></div>
+  <div class="card"><div class="metric-label">Средний расход</div><div class="metric" id="averageConsumption">—</div></div>
+</section>
+
+<section class="panel">
+  <div class="block-heading"><h2>Добавить заправку</h2><button class="help-button" type="button" aria-label="Подсказка: добавление заправки" aria-expanded="false" data-help="help-entry">?</button></div>
+  <div class="help-text" id="help-entry">Заполните дату, показание одометра, объём топлива и при желании название АЗС. Для расчёта расхода лучше записывать заправки при полном баке.</div>
+  <form id="entryForm">
+    <div>
+      <label for="date">Дата</label>
+      <input id="date" type="date" required>
+    </div>
+    <div>
+      <label for="odometer">Пробег, км</label>
+      <input id="odometer" type="number" min="0" step="0.1" placeholder="Например, 45650" required>
+    </div>
+    <div>
+      <label for="liters">Заправлено, л</label>
+      <input id="liters" type="number" min="0.01" step="0.01" placeholder="Например, 42" required>
+    </div>
+    <div>
+      <label for="station">Название заправки</label>
+      <input id="station" type="text" maxlength="80" placeholder="Например, Shell">
+    </div>
+    <div class="form-actions">
+      <button class="primary" type="submit">Добавить запись</button>
+      <button class="secondary" type="reset" id="resetButton">Очистить поля</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="block-heading"><h2>График расхода</h2><button class="help-button" type="button" aria-label="Подсказка: график расхода" aria-expanded="false" data-help="help-chart">?</button></div>
+  <div class="help-text" id="help-chart">Каждая точка показывает расход топлива между двумя соседними записями. Первая запись служит начальной точкой, поэтому расход для неё не рассчитывается.</div>
+  <div class="chart-wrap"><canvas id="consumptionChart" aria-label="График расхода топлива" role="img"></canvas></div>
+</section>
+
+<section class="panel">
+  <div class="block-heading"><h2>Статистика по месяцам</h2><button class="help-button" type="button" aria-label="Подсказка: статистика по месяцам" aria-expanded="false" data-help="help-monthly">?</button></div>
+  <div class="help-text" id="help-monthly">Пробег и объём топлива за интервал относятся к месяцу последующей заправки. Средний расход за месяц рассчитывается по суммарным литрам и километрам, а не как среднее отдельных значений.</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Месяц</th><th>Заправок</th><th>Топливо, л</th><th>Пробег, км</th><th>Средний расход, л/100 км</th></tr></thead>
+      <tbody id="monthlyBody"></tbody>
+    </table>
+    <div class="empty" id="monthlyEmpty">Статистика появится после добавления записей.</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-head">
+    <div class="block-heading" style="margin:0"><h2>История заправок</h2><button class="help-button" type="button" aria-label="Подсказка: история заправок" aria-expanded="false" data-help="help-history">?</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="secondary compact-button" id="importButton" type="button" title="Импортировать историю из CSV">Импорт</button>
+      <button class="secondary compact-button" id="exportButton" type="button" title="Экспортировать историю в CSV">Экспорт</button>
+      <input id="importFile" type="file" accept=".csv,text/csv">
+    </div>
+  </div>
+  <div class="help-text" id="help-history">История отсортирована по пробегу. Импорт CSV добавляет записи из файла к текущей истории; повторяющиеся записи с тем же пробегом пропускаются. Для переноса используйте CSV, экспортированный этим приложением.</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Дата</th><th>Заправка</th><th>Пробег, км</th><th>Заправлено, л</th><th>Пробег за период, км</th><th>Расход, л/100 км</th><th></th></tr></thead>
+      <tbody id="recordsBody"></tbody>
+    </table>
+    <div class="empty" id="emptyState">Пока нет записей. Добавьте первую заправку выше.</div>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const STORAGE_KEY = 'fuel-log-records-v1';
+  const form = document.getElementById('entryForm');
+  const dateInput = document.getElementById('date');
+  const odometerInput = document.getElementById('odometer');
+  const litersInput = document.getElementById('liters');
+  const stationInput = document.getElementById('station');
+  const body = document.getElementById('recordsBody');
+  const empty = document.getElementById('emptyState');
+  let records = load();
+
+  function todayLocal() {
+    const d = new Date();
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+  dateInput.value = todayLocal();
+
+  function load() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.filter(x =>
+        x && typeof x.date === 'string' && Number.isFinite(Number(x.odometer)) &&
+        Number.isFinite(Number(x.liters))
+      ).map(x => ({...x, station: typeof x.station === 'string' ? x.station : ''})) : [];
+    } catch { return []; }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+  function fmt(value, digits=2) {
+    return Number(value).toLocaleString('ru-RU', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  }
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function sorted() {
+    return [...records].sort((a,b) => a.odometer - b.odometer || a.date.localeCompare(b.date));
+  }
+  function drawChart(list) {
+    const canvas = document.getElementById('consumptionChart');
+    const wrap = canvas.parentElement;
+    const width = Math.max(280, wrap.clientWidth);
+    const height = 250;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.height = height + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    const points = [];
+    list.forEach((item, index) => {
+      if (!index) return;
+      const km = item.odometer - list[index - 1].odometer;
+      if (km > 0) points.push({
+        date: item.date,
+        value: item.liters * 100 / km
+      });
+    });
+
+    if (!points.length) {
+      ctx.fillStyle = '#68758a';
+      ctx.font = '14px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('Недостаточно данных для графика', width / 2, height / 2);
+      return;
+    }
+
+    const left = 43, right = 14, top = 18, bottom = 42;
+    const plotW = width - left - right;
+    const plotH = height - top - bottom;
+    const maxValue = Math.max(10, Math.ceil(Math.max(...points.map(p => p.value)) / 2) * 2);
+    const minValue = 0;
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.fillStyle = '#68758a';
+    for (let i = 0; i <= 4; i++) {
+      const value = maxValue * i / 4;
+      const y = top + plotH - (value / maxValue) * plotH;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(width - right, y); ctx.stroke();
+      ctx.fillText(value.toLocaleString('ru-RU', {maximumFractionDigits:1}), left - 8, y);
+    }
+
+    const xAt = i => points.length === 1 ? left + plotW / 2 : left + i * plotW / (points.length - 1);
+    const yAt = value => top + plotH - (value / maxValue) * plotH;
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    points.forEach((point, i) => {
+      const x = xAt(i), y = yAt(point.value);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    points.forEach((point, i) => {
+      const x = xAt(i), y = yAt(point.value);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    ctx.fillStyle = '#68758a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const labelIndexes = points.length <= 5
+      ? points.map((_, i) => i)
+      : [0, Math.floor((points.length - 1) / 2), points.length - 1];
+    labelIndexes.forEach(i => {
+      const d = new Date(points[i].date + 'T00:00:00');
+      ctx.fillText(d.toLocaleDateString('ru-RU', {day:'2-digit', month:'2-digit'}), xAt(i), top + plotH + 10);
+    });
+    ctx.fillStyle = '#172033';
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText('л/100 км', left, 2);
+  }
+
+  function renderMonthly(list) {
+    const monthlyBody = document.getElementById('monthlyBody');
+    const monthlyEmpty = document.getElementById('monthlyEmpty');
+    const months = new Map();
+
+    list.forEach((item, index) => {
+      if (!index) return;
+      const previous = list[index - 1];
+      const km = item.odometer - previous.odometer;
+      if (km <= 0) return;
+      const key = item.date.slice(0, 7);
+      if (!months.has(key)) months.set(key, {count:0, liters:0, km:0});
+      const m = months.get(key);
+      m.count += 1;
+      m.liters += item.liters;
+      m.km += km;
+    });
+
+    monthlyBody.innerHTML = '';
+    const entries = [...months.entries()].sort((a,b) => a[0].localeCompare(b[0]));
+    monthlyEmpty.hidden = entries.length > 0;
+    entries.forEach(([key, m]) => {
+      const [year, month] = key.split('-').map(Number);
+      const label = new Date(year, month - 1, 1).toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${esc(label)}</td><td>${m.count}</td><td>${fmt(m.liters)}</td><td>${fmt(m.km,1)}</td><td><strong>${fmt(m.liters * 100 / m.km)}</strong></td>`;
+      monthlyBody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    const list = sorted();
+    body.innerHTML = '';
+    empty.hidden = list.length > 0;
+    list.forEach((item, index) => {
+      const previous = list[index - 1];
+      const distance = previous ? item.odometer - previous.odometer : null;
+      const consumption = previous && distance > 0 ? item.liters * 100 / distance : null;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${esc(new Date(item.date + 'T00:00:00').toLocaleDateString('ru-RU'))}</td>
+        <td>${esc(item.station || '—')}</td>
+        <td>${fmt(item.odometer, 1)}</td>
+        <td>${fmt(item.liters)}</td>
+        <td>${distance !== null && distance > 0 ? fmt(distance, 1) : '—'}</td>
+        <td>${consumption !== null ? '<strong>' + fmt(consumption) + '</strong>' : '—'}</td>
+        <td class="row-actions"><button class="danger" type="button" data-delete="${esc(item.id)}" aria-label="Удалить запись">Удалить</button></td>`;
+      body.appendChild(tr);
+    });
+    const calculated = list.map((item,index) => {
+      if (!index) return null;
+      const km = item.odometer - list[index-1].odometer;
+      return km > 0 ? item.liters * 100 / km : null;
+    }).filter(x => x !== null && Number.isFinite(x));
+    document.getElementById('lastConsumption').textContent = calculated.length ? fmt(calculated[calculated.length-1]) + ' л/100 км' : '—';
+    document.getElementById('averageConsumption').textContent = calculated.length ? fmt(calculated.reduce((a,b)=>a+b,0)/calculated.length) + ' л/100 км' : '—';
+    renderMonthly(list);
+    drawChart(list);
+  }
+
+  window.addEventListener('resize', () => drawChart(sorted()));
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const date = dateInput.value;
+    const odometer = Number(odometerInput.value);
+    const liters = Number(litersInput.value);
+    if (!date || !Number.isFinite(odometer) || odometer < 0 || !Number.isFinite(liters) || liters <= 0) {
+      alert('Проверьте дату, пробег и объём заправки.');
+      return;
+    }
+    const list = sorted();
+    const lower = list.filter(x => x.odometer < odometer).at(-1);
+    const higher = list.find(x => x.odometer > odometer);
+    if (list.some(x => x.odometer === odometer)) {
+      alert('Запись с таким пробегом уже существует. Проверьте показания одометра.');
+      return;
+    }
+    if (lower && higher) {
+      const ok = confirm('Эта запись окажется между уже сохранёнными заправками по пробегу. Добавить её?');
+      if (!ok) return;
+    }
+    const station = stationInput.value.trim();
+    records.push({id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), date, odometer, liters, station});
+    save();
+    render();
+    form.reset();
+    dateInput.value = todayLocal();
+    odometerInput.focus();
+  });
+
+  body.addEventListener('click', event => {
+    const button = event.target.closest('[data-delete]');
+    if (!button) return;
+    const item = records.find(x => x.id === button.dataset.delete);
+    if (!item || !confirm('Удалить запись о заправке?')) return;
+    records = records.filter(x => x.id !== item.id);
+    save();
+    render();
+  });
+
+  document.getElementById('exportButton').addEventListener('click', () => {
+    if (!records.length) { alert('Пока нечего экспортировать.'); return; }
+    const list = sorted();
+    const rows = [['Дата','Заправка','Пробег, км','Заправлено, л','Пробег за период, км','Расход, л/100 км']];
+    list.forEach((item,index) => {
+      const km = index ? item.odometer - list[index-1].odometer : null;
+      const consumption = km > 0 ? item.liters * 100 / km : null;
+      rows.push([item.date, item.station || '', item.odometer, item.liters, km ?? '', consumption === null ? '' : consumption.toFixed(2)]);
+    });
+    const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';')).join('\r\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'raskhod-benzina.csv'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Подсказки открываются и закрываются по нажатию на знак вопроса.
+  document.querySelectorAll('[data-help]').forEach(button => {
+    button.addEventListener('click', () => {
+      const panel = document.getElementById(button.dataset.help);
+      const isOpen = panel.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
+
+  // Импорт CSV, экспортированного приложением (разделитель ;, поля в кавычках).
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importButton').addEventListener('click', () => importFile.click());
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && quoted && next === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = !quoted;
+      else if ((ch === ';' || ch === ',') && !quoted) { row.push(field); field = ''; }
+      else if ((ch === '\n' || ch === '\r') && !quoted) {
+        if (ch === '\r' && next === '\n') i++;
+        row.push(field); field = '';
+        if (row.some(v => v.trim() !== '')) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if (row.some(v => v.trim() !== '')) rows.push(row);
+    return rows;
+  }
+
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files && importFile.files[0];
+    if (!file) return;
+    try {
+      const rows = parseCSV(await file.text());
+      if (rows.length < 2) throw new Error('В файле нет строк с данными.');
+      const headers = rows[0].map(x => x.trim().toLowerCase());
+      const findCol = (...names) => headers.findIndex(h => names.includes(h));
+      const dateCol = findCol('дата', 'date');
+      const stationCol = findCol('заправка', 'название заправки', 'азс', 'station');
+      const odoCol = findCol('пробег, км', 'пробег', 'одометр, км', 'odometer');
+      const litersCol = findCol('заправлено, л', 'литры', 'объём, л', 'объем, л', 'liters');
+      if (dateCol < 0 || odoCol < 0 || litersCol < 0) {
+        throw new Error('Не найдены обязательные столбцы: Дата, Пробег, Заправлено.');
+      }
+      const imported = [];
+      rows.slice(1).forEach((r, i) => {
+        const date = (r[dateCol] || '').trim();
+        const odometer = Number((r[odoCol] || '').trim().replace(',', '.'));
+        const liters = Number((r[litersCol] || '').trim().replace(',', '.'));
+        const station = stationCol >= 0 ? (r[stationCol] || '').trim() : '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(odometer) && odometer >= 0 && Number.isFinite(liters) && liters > 0) {
+          imported.push({id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + i + '-' + Math.random()), date, odometer, liters, station});
+        }
+      });
+      if (!imported.length) throw new Error('В файле не найдено корректных записей.');
+      const existingOdometers = new Set(records.map(x => Number(x.odometer)));
+      const unique = imported.filter(x => !existingOdometers.has(x.odometer));
+      const skipped = imported.length - unique.length;
+      if (!unique.length) {
+        alert(`Новых записей нет. Пропущено повторов: ${skipped}.`);
+      } else if (confirm(`Найдено записей: ${imported.length}.\nБудет добавлено: ${unique.length}.\nПовторов пропущено: ${skipped}.\nДобавить их в текущую историю?`)) {
+        records = records.concat(unique);
+        save();
+        render();
+        alert(`Импорт завершён. Добавлено записей: ${unique.length}.`);
+      }
+    } catch (error) {
+      alert('Не удалось импортировать файл: ' + error.message);
+    } finally {
+      importFile.value = '';
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
