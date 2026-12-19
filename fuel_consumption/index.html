@@ -71,7 +71,7 @@ tbody tr:last-child td{border-bottom:0}
 <body>
 <main>
 <header>
-  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.7</span></div>
+  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.8</span></div>
 </header>
 
 <section class="summary" aria-label="Сводка">
@@ -120,7 +120,7 @@ tbody tr:last-child td{border-bottom:0}
       <thead><tr><th>Месяц</th><th>Заправок</th><th>Топливо, л</th><th>Пробег, км</th><th>Средний расход, л/100 км</th></tr></thead>
       <tbody id="monthlyBody"></tbody>
     </table>
-    <div class="empty" id="monthlyEmpty">Статистика появится после добавления записей.</div>
+    <div class="empty" id="monthlyEmpty">Нет данных</div>
   </div>
 </section>
 
@@ -142,7 +142,7 @@ tbody tr:last-child td{border-bottom:0}
       <thead><tr><th>Дата</th><th>Пробег, км</th><th>Заправлено, л</th><th>Заправка</th><th>Пробег за период, км</th><th>Расход, л/100 км</th><th></th></tr></thead>
       <tbody id="recordsBody"></tbody>
     </table>
-    <div class="empty" id="emptyState">Пока нет записей. Добавьте первую заправку выше.</div>
+    <div class="empty" id="emptyState">Нет данных</div>
   </div>
 </section>
 </main>
@@ -213,7 +213,7 @@ tbody tr:last-child td{border-bottom:0}
       ctx.fillStyle = '#68758a';
       ctx.font = '14px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('Недостаточно данных для графика', width / 2, height / 2);
+      ctx.fillText('Нет данных', width / 2, height / 2);
       return;
     }
 
