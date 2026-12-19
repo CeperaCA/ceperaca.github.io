@@ -33,7 +33,15 @@ input{width:100%;min-height:46px;border:1px solid #cbd5e1;border-radius:10px;pad
 input:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}
 button{border:0;border-radius:10px;min-height:44px;padding:10px 16px;font:600 15px system-ui;cursor:pointer}
 .primary{background:var(--blue);color:white}.primary:hover{background:var(--blue2)}
-.secondary{background:#e8eef8;color:#24324a}.compact-button{min-height:32px;padding:6px 10px;font-size:13px;border-radius:8px}.danger{background:#fee2e2;color:#991b1b}
+.secondary{background:#e8eef8;color:#24324a}.compact-button{min-height:32px;padding:6px 10px;font-size:13px;border-radius:8px}
+.actions-menu{position:relative}
+.actions-menu summary{list-style:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:#e8eef8;color:#24324a;font-size:24px;font-weight:800;line-height:1;cursor:pointer;letter-spacing:1px}
+.actions-menu summary::-webkit-details-marker{display:none}
+.actions-menu[open] summary{background:#dbeafe;color:#1d4ed8}
+.actions-dropdown{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:145px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px #17255420;display:grid;gap:4px}
+.actions-dropdown button{width:100%;text-align:left;white-space:nowrap;background:transparent;color:var(--text);min-height:36px;padding:8px 10px;font-size:13px;border-radius:7px}
+.actions-dropdown button:hover{background:#eff6ff;color:#1d4ed8}
+.danger{background:#fee2e2;color:#991b1b}
 .form-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #importFile{display:none}
 .hint{font-size:13px;color:var(--muted);margin:12px 0 0}
@@ -63,7 +71,7 @@ tbody tr:last-child td{border-bottom:0}
 <body>
 <main>
 <header>
-  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.4</span></div>
+  <div class="title-line"><h1>Расход бензина</h1><span class="version">v0.5</span></div>
 </header>
 
 <section class="summary" aria-label="Сводка">
@@ -119,11 +127,14 @@ tbody tr:last-child td{border-bottom:0}
 <section class="panel">
   <div class="table-head">
     <div class="block-heading" style="margin:0"><h2>История заправок</h2><button class="help-button" type="button" aria-label="Подсказка: история заправок" aria-expanded="false" data-help="help-history">?</button></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-      <button class="secondary compact-button" id="importButton" type="button" title="Импортировать историю из CSV">Импорт</button>
-      <button class="secondary compact-button" id="exportButton" type="button" title="Экспортировать историю в CSV">Экспорт</button>
+    <details class="actions-menu">
+      <summary aria-label="Дополнительные действия" title="Импорт и экспорт">⋮</summary>
+      <div class="actions-dropdown">
+        <button id="importButton" type="button" title="Импортировать историю из CSV">Импорт CSV</button>
+        <button id="exportButton" type="button" title="Экспортировать историю в CSV">Экспорт CSV</button>
+      </div>
       <input id="importFile" type="file" accept=".csv,text/csv">
-    </div>
+    </details>
   </div>
   <div class="help-text" id="help-history">История отсортирована по пробегу. Импорт CSV добавляет записи из файла к текущей истории; повторяющиеся записи с тем же пробегом пропускаются. Для переноса используйте CSV, экспортированный этим приложением.</div>
   <div class="table-wrap">
@@ -360,6 +371,7 @@ tbody tr:last-child td{border-bottom:0}
   });
 
   document.getElementById('exportButton').addEventListener('click', () => {
+    document.querySelector('.actions-menu').open = false;
     if (!records.length) { alert('Пока нечего экспортировать.'); return; }
     const list = sorted();
     const rows = [['Дата','Заправка','Пробег, км','Заправлено, л','Пробег за период, км','Расход, л/100 км']];
@@ -387,7 +399,10 @@ tbody tr:last-child td{border-bottom:0}
 
   // Импорт CSV, экспортированного приложением (разделитель ;, поля в кавычках).
   const importFile = document.getElementById('importFile');
-  document.getElementById('importButton').addEventListener('click', () => importFile.click());
+  document.getElementById('importButton').addEventListener('click', () => {
+    document.querySelector('.actions-menu').open = false;
+    importFile.click();
+  });
 
   function parseCSV(text) {
     const rows = [];
