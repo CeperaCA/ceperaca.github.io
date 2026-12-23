@@ -275,34 +275,3 @@ main{padding:16px 0 20px}
 
 
 
-/* Version 0.26: large unboxed event icons in selected-day and upcoming cards */
-.selected-birthdays-list .selected-event-item .upcoming-date-column{display:none!important}
-.selected-birthdays-list .selected-event-item .selected-event-icon{
-  display:flex;flex:0 0 54px;width:54px;height:54px;align-items:center;justify-content:center;
-  background:transparent!important;border:0!important;border-radius:0!important;
-  font-size:36px;line-height:1;
-}
-.selected-birthdays-list .selected-event-item[data-type="birthday"]{
-  border-color:#f4cbd7!important;border-left-color:#df7897!important;
-  background:linear-gradient(100deg,#fff0f4 0%,#fffafd 100%)!important;
-}
-.selected-birthdays-list .selected-event-item[data-type="birthday"] .upcoming-event-content>strong,
-.selected-birthdays-list .selected-event-item[data-type="birthday"] .event-type,
-.selected-birthdays-list .selected-event-item[data-type="birthday"] .birthday-age{color:#bd5275!important}
-.selected-birthdays-list .selected-event-item[data-type="wedding"]{
-  border-color:#d8d1fa!important;border-left-color:#8876d9!important;
-  background:linear-gradient(100deg,#f1efff 0%,#fbfaff 100%)!important;
-}
-.selected-birthdays-list .selected-event-item[data-type="wedding"] .upcoming-event-content>strong,
-.selected-birthdays-list .selected-event-item[data-type="wedding"] .event-type,
-.selected-birthdays-list .selected-event-item[data-type="wedding"] .birthday-age{color:#6959b8!important}
-.selected-birthdays-list .selected-event-item[data-type="memorial"] .selected-event-icon{filter:grayscale(1)}
-.upcoming-list .upcoming-item .event-icon{
-  display:flex;flex:0 0 30px;width:30px;height:34px;align-items:center;justify-content:center;
-  background:transparent!important;border:0!important;border-radius:0!important;
-  font-size:23px;line-height:1;
-}
-@media(max-width:600px){
-  .selected-birthdays-list .selected-event-item .selected-event-icon{flex-basis:42px;width:42px;height:46px;font-size:30px}
-  .upcoming-list .upcoming-item .event-icon{flex-basis:25px;width:25px;font-size:20px}
-}
