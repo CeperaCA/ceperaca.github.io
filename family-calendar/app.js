@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const DATA_URL = "data/birthdays.json";
+  const DATA_URL = new URL("./data/birthdays.json", document.baseURI).href;
   const $ = id => document.getElementById(id);
   const monthNames = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
   const monthShort = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
@@ -84,9 +84,9 @@
     }
     $("upcomingList").innerHTML=upcoming.map(({person,next})=>{
       const date=next.date;
-      const ageText=next.age!==null&&next.age>0?" · "+next.age+" "+ageWord(next.age):"";
+      const ageText=next.age!==null&&next.age>0?next.age+" "+ageWord(next.age):"";
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item"><div class="date-badge"><strong>${date.getDate()}</strong><span>${monthShort[date.getMonth()]}</span></div><div class="upcoming-info"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(person.relation)}${ageText}</span></div><span class="days-left">${left}</span></div>`;
+      return `<div class="upcoming-item"><div class="date-badge"><strong>${date.getDate()}</strong><span>${monthShort[date.getMonth()]}</span></div><div class="upcoming-info"><strong>${escapeHtml(person.name)}</strong><span>${ageText}</span></div><span class="days-left">${left}</span></div>`;
     }).join("");
   }
 
@@ -124,20 +124,16 @@
       const response=await fetch(DATA_URL,{cache:"no-store"});
       if(!response.ok)throw new Error("HTTP "+response.status);
       const data=await response.json();
-      const list=Array.isArray(data)?data:data.birthdays;
-      if(!Array.isArray(list))throw new Error("Invalid JSON format");
-      people=sorted(list.filter(p=>p&&typeof p.name==="string"&&birthdayParts(p.birthday)).map(p=>({
-        id:String(p.id??""),
-        name:p.name,
-        birthday:p.birthday,
-        relation:String(p.relation||""),
-        note:String(p.note||"")
-      })));
+      if(!Array.isArray(data))throw new Error("JSON должен содержать массив записей");
+      const valid=data.filter(p=>p&&typeof p.name==="string"&&p.name.trim()&&birthdayParts(p));
+      if(valid.length!==data.length)throw new Error("В JSON есть записи с неверным именем или датой");
+      people=sorted(valid.map(p=>({name:p.name.trim(),birthday:p.birthday})));
       render();
     }catch(error){
       people=[];
       render();
-      showToast("Не удалось загрузить календарь");
+      showToast("Ошибка загрузки birthdays.json");
+      console.error("Family calendar:",error);
     }
   }
   init();
