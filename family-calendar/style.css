@@ -23,3 +23,14 @@ main{padding:24px 0 30px}
 .upcoming-item:nth-child(3n) .birthday-when{color:#4b9e7d}
 .empty-small{padding:18px 14px;border-radius:12px;background:#f4f1ff;color:#77708f;text-align:left}
 @media(max-width:600px){.upcoming-list{display:flex!important;flex-direction:column!important;gap:8px!important}.upcoming-item{padding:11px 12px 11px 14px;font-size:12px!important;line-height:1.6!important}}
+
+/* Version 0.10: selected-day birthday details below the calendar */
+.content-grid{grid-template-columns:minmax(0,1fr)!important}
+.selected-birthdays-panel[hidden]{display:none!important}
+.selected-birthdays-panel{margin-top:0}
+.selected-birthdays-list{display:flex;flex-direction:column;gap:8px}
+.selected-birthday-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(100deg,#f3f0ff,#fff8fb);border:1px solid #eee9ff}
+.selected-birthday-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#fff;font-size:19px}
+.selected-birthday-name{font-weight:800;font-size:14px;color:#302d49}
+.selected-birthday-age{margin-left:auto;color:#7668c7;font-size:12px;font-weight:700;text-align:right}
+@media(max-width:600px){.selected-birthday-row{padding:10px 11px;gap:9px}.selected-birthday-icon{width:34px;height:34px;flex-basis:34px}.selected-birthday-name{font-size:13px}.selected-birthday-age{font-size:11px}}
