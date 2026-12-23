@@ -113,5 +113,25 @@
     "name": "Таня и Даня",
     "date": "2024-08-08",
     "type": "wedding"
+  },
+  {
+    "name": "Катя",
+    "date": "1997-06-08",
+    "type": "birthday"
+  },
+  {
+    "name": "Дима",
+    "date": "1998-03-12",
+    "type": "birthday"
+  },
+  {
+    "name": "Василиса",
+    "date": "2024-05-20",
+    "type": "birthday"
+  },
+  {
+    "name": "Катя и Дима",
+    "date": "2023-07-08",
+    "type": "wedding"
   }
 ]
