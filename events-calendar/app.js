@@ -87,8 +87,7 @@
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
       const detail=event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
-      const detailLabel=event.type==="wedding"?"лет вместе":detail;
-      return `<div class="upcoming-item" data-type="${escapeHtml(event.type)}"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span><span class="birthday-when">${left}</span>${detailLabel?`<span class="birthday-age">${detailLabel}</span>`:""}</div>`;
+      return `<div class="upcoming-item" data-type="${escapeHtml(event.type)}"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span><div class="upcoming-event-meta"><span class="birthday-when">${left}</span>${detail?`<span class="birthday-age">${detail}</span>`:""}</div></div></div>`;
     }).join("");
   }
   function render(){renderCalendar();renderUpcoming();}
@@ -106,7 +105,7 @@
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
         const years=p.year?selectedDate.getFullYear()-p.year:null;
-        const detail=event.type==="wedding"&&years!==null?years+" "+ageWord(years)+" вместе":event.type==="birthday"&&years!==null&&years>=0?years+" "+ageWord(years):"";
+        const detail=years!==null&&years>=0?years+" "+ageWord(years):"";
         return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
