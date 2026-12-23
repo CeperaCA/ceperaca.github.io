@@ -41,11 +41,6 @@
     const today=new Date();today.setHours(0,0,0,0);
     let date=new Date(today.getFullYear(),p.month,p.day);
     if(date<today)date=new Date(today.getFullYear()+1,p.month,p.day);
-    if(event.endDate){
-      const end=parseDate(event.endDate);
-      const lastPossible=new Date(end.year,end.month,end.day);
-      if(date>lastPossible)return null;
-    }
     return {date,days:Math.round((date-today)/86400000),years:date.getFullYear()-p.year};
   };
   const sorted = list => [...list].sort((a,b)=>{
@@ -81,7 +76,14 @@
       const unique=[...new Set(names)];
       const spouses=people.filter(person=>person.wedding===date);
       const deathDates=spouses.filter(person=>person.memorial).map(person=>person.memorial).sort();
-      result.push({name:unique.join(" и "),date,type:"wedding",...(deathDates.length?{endDate:deathDates[0]}:{})});
+      const weddingParts=parseDate(date);
+      let yearsAtEnd=null;
+      if(deathDates.length){
+        const death=parseDate(deathDates[0]);
+        yearsAtEnd=death.year-weddingParts.year-((death.month<weddingParts.month||(death.month===weddingParts.month&&death.day<weddingParts.day))?1:0);
+        yearsAtEnd=Math.max(0,yearsAtEnd);
+      }
+      result.push({name:unique.join(" и "),date,type:"wedding",...(yearsAtEnd!==null?{yearsAtEnd}:{})});
     }
     return sorted(result);
   }
@@ -97,7 +99,7 @@
       const d=new Date(start);d.setDate(start.getDate()+i);
       const matches=events.filter(e=>{
         const p=eventParts(e);
-        return p&&p.month===d.getMonth()&&p.day===d.getDate()&&(!e.endDate||d<=new Date(...e.endDate.split("-").map((v,i)=>i===1?Number(v)-1:Number(v))));
+        return p&&p.month===d.getMonth()&&p.day===d.getDate();
       });
       const classes=["day",d.getMonth()!==month?"muted":"",d.getTime()===today.getTime()?"today":"",matches.length?"has-birthday":""].filter(Boolean).join(" ");
       html+=`<button class="${classes}" type="button" data-day="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}" title="${escapeHtml(matches.map(e=>e.name).join(", "))}"><span class="day-number">${d.getDate()}</span>${matches.length?'<span class="day-event-icons">'+matches.slice(0,4).map(e=>'<span aria-hidden="true">'+typeOf(e).icon+'</span>').join("")+'</span>':''}${matches.length>4?'<span class="day-more">+'+(matches.length-4)+'</span>':''}</button>`;
@@ -113,7 +115,7 @@
     $("upcomingList").innerHTML=upcoming.map(({event,next},index)=>{
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
-      const displayYears=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:next.years;
+      const displayYears=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(next.years,event.yearsAtEnd):next.years;
       const detail=displayYears>0?displayYears+" "+ageWord(displayYears):"";
       const hue=(index*137.508)%360;
       return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
@@ -133,7 +135,7 @@
       $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
-        const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:selectedDate.getFullYear()-p.year;
+        const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
         const detail=years>=0?years+" "+ageWord(years):"";
         return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
