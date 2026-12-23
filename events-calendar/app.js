@@ -130,7 +130,6 @@
     const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
     const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d&&(!e.endDate||selectedDate<=new Date(...e.endDate.split("-").map((v,i)=>i===1?Number(v)-1:Number(v))));});
     if(matches.length){
-      const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
       $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
