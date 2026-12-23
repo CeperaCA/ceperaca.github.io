@@ -55,8 +55,8 @@
   };
   const typeOf = event => typeInfo[event.type];
   function buildEvents(data){
-    if(!data||!Array.isArray(data.people))throw new Error("JSON должен содержать массив people");
-    const people=data.people;
+    if(!Array.isArray(data))throw new Error("JSON должен быть массивом записей о людях");
+    const people=data;
     const valid=people.filter(p=>p&&typeof p.name==="string"&&p.name.trim()&&parseDate(p.birthday)&&(!p.wedding||parseDate(p.wedding))&&(!p.memorial||parseDate(p.memorial)));
     if(valid.length!==people.length)throw new Error("В JSON есть человек с неверным именем или датой");
     const result=[];
@@ -137,7 +137,7 @@
         const p=eventParts(event),info=typeOf(event);
         const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
         const detail=years>=0?years+" "+ageWord(years):"";
-        return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
+        return `<div class="selected-birthday-row" style="--event-hue:${(matches.indexOf(event)*137.508)%360}" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
       $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
