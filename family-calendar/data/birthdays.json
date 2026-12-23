@@ -1,89 +1,50 @@
-{
-  "version": 1,
-  "birthdays": [
-    {
-      "id": "1",
-      "name": "Серёжа",
-      "birthday": "1998-10-01",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "2",
-      "name": "Маша",
-      "birthday": "1999-01-22",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "3",
-      "name": "Димка",
-      "birthday": "2024-05-05",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "4",
-      "name": "Лёшка",
-      "birthday": "2026-02-05",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "5",
-      "name": "Саша",
-      "birthday": "02-01",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "6",
-      "name": "Милена",
-      "birthday": "12-26",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "7",
-      "name": "Димка",
-      "birthday": "2024-12-21",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "8",
-      "name": "Мама",
-      "birthday": "1976-01-14",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "9",
-      "name": "Папа",
-      "birthday": "1973-12-25",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "10",
-      "name": "Бабушка Надя",
-      "birthday": "1955-11-09",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "11",
-      "name": "Дедушка Витя",
-      "birthday": "1950-10-14",
-      "relation": "",
-      "note": ""
-    },
-    {
-      "id": "12",
-      "name": "Мама",
-      "birthday": "03-18",
-      "relation": "",
-      "note": ""
-    }
-  ]
-}
+[
+  {
+    "name": "Серёжа",
+    "birthday": "1998-10-01"
+  },
+  {
+    "name": "Маша",
+    "birthday": "1999-01-22"
+  },
+  {
+    "name": "Димка",
+    "birthday": "2024-05-05"
+  },
+  {
+    "name": "Лёшка",
+    "birthday": "2026-02-05"
+  },
+  {
+    "name": "Саша",
+    "birthday": "02-01"
+  },
+  {
+    "name": "Милена",
+    "birthday": "12-26"
+  },
+  {
+    "name": "Димка",
+    "birthday": "2024-12-21"
+  },
+  {
+    "name": "Мама",
+    "birthday": "1976-01-14"
+  },
+  {
+    "name": "Папа",
+    "birthday": "1973-12-25"
+  },
+  {
+    "name": "Бабушка Надя",
+    "birthday": "1955-11-09"
+  },
+  {
+    "name": "Дедушка Витя",
+    "birthday": "1950-10-14"
+  },
+  {
+    "name": "Мама",
+    "birthday": "03-18"
+  }
+]
