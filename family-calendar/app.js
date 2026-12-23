@@ -12,12 +12,12 @@
 
   const pad = n => String(n).padStart(2,"0");
   const parseBirthday = value => {
-    if (/^\\d{2}-\\d{2}$/.test(value || "")) {
+    if (/^\d{2}-\d{2}$/.test(value || "")) {
       const [m,d]=value.split("-").map(Number);
       const date=new Date(2000,m-1,d);
       return date.getMonth()===m-1 && date.getDate()===d ? {year:null,month:m-1,day:d} : null;
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value || "")) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
     const [y,m,d] = value.split("-").map(Number);
     const date = new Date(y,m-1,d);
     return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d ? {year:y,month:m-1,day:d} : null;
@@ -129,7 +129,7 @@
     const selectedParts=parseBirthday(selected);
     const year=$("personYear").value.trim();
     const record={id,name:$("personName").value.trim(),birthday:selectedParts?(year?year+"-"+selected.slice(5):selected.slice(5)):"",relation:$("personRelation").value.trim(),note:$("personNote").value.trim()};
-    if(!record.name || !birthdayParts(record) || (year && (!/^\\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100))){showToast("Проверьте имя, дату и год рождения.");return;}
+    if(!record.name || !birthdayParts(record) || (year && (!/^\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100))){showToast("Проверьте имя, дату и год рождения.");return;}
     const index=people.findIndex(p=>String(p.id)===String(id));
     if(index>=0)people[index]=record;else people.push(record);
     saveLocal();render();closeForm();showToast(index>=0?"Запись обновлена":"День рождения добавлен");
