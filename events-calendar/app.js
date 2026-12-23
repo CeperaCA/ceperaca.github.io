@@ -6,7 +6,8 @@
   const monthShort = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
   const typeInfo = {
     birthday:{label:"День рождения",icon:"🎂"},
-    wedding:{label:"Годовщина свадьбы",icon:"💍"}
+    wedding:{label:"Годовщина свадьбы",icon:"💍"},
+    memorial:{label:"День памяти",icon:"🕯️"}
   };
   let events = [];
   let viewDate = new Date();
@@ -86,7 +87,7 @@
     $("upcomingList").innerHTML=upcoming.map(({event,next},index)=>{
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
-      const detail=event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
+      const detail=event.type==="memorial"?"":event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
       const hue=(index*137.508)%360;
       return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
     }).join("");
@@ -106,7 +107,7 @@
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
         const years=p.year?selectedDate.getFullYear()-p.year:null;
-        const detail=years!==null&&years>=0?years+" "+ageWord(years):"";
+        const detail=event.type!=="memorial"&&years!==null&&years>=0?years+" "+ageWord(years):"";
         return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
