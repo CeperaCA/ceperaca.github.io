@@ -80,9 +80,10 @@
       <div class="dialog-heading"><div><div class="eyebrow">СЕМЕЙНЫЕ ДАТЫ</div><h2 id="dialogTitle">Новый день рождения</h2></div><button type="button" class="icon-button close-button" id="closeDialog" aria-label="Закрыть">×</button></div>
       <input type="hidden" id="personId">
       <label>Имя и фамилия<input id="personName" type="text" maxlength="80" placeholder="Например, Анна Иванова" required></label>
+      <label>День и месяц рождения<input id="personBirthday" type="date" required></label>
       <div class="form-row">
-        <label>День и месяц рождения<input id="personBirthday" type="date" required></label>
-        <label>Год рождения <span class="optional">(необязательно)</span><input id="personYear" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Например, 1985"></label><label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
+        <label>Год рождения <span class="optional">(необязательно)</span><input id="personYear" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Например, 1985"></label>
+        <label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
       </div>
       <label>Заметка <span class="optional">(необязательно)</span><textarea id="personNote" rows="2" maxlength="240" placeholder="Любая полезная заметка"></textarea></label>
       <p class="dialog-hint">Если год рождения неизвестен, оставьте поле пустым. Будут сохранены только день и месяц.</p>
