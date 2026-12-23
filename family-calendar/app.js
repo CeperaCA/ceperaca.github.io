@@ -26,7 +26,7 @@
   const fullDate = p => p ? p.day+" "+monthNames[p.month] : "";
   const ageOn = (person, year) => {
     const p=birthdayParts(person);
-    if(!p || p.year===year) return null;
+    if(!p || !p.year || p.year===year) return null;
     return year-p.year;
   };
   const nextBirthday = person => {
