@@ -148,3 +148,9 @@ main{padding:16px 0 20px}
 .upcoming-item[data-type="memorial"] .birthday-when,
 .upcoming-item[data-type="memorial"] .upcoming-event-content .event-type{color:#626b7e!important}
 .selected-birthday-row[data-type="memorial"]{background:linear-gradient(100deg,#f0f1f5,#fafbfc);border-color:#d9dce5}
+
+
+/* Version 0.18: elapsed years since a memorial date */
+.upcoming-item[data-type="memorial"] .birthday-age{color:#626b7e!important;font-size:10px;font-weight:800;white-space:normal;text-align:right;max-width:34%}
+.selected-birthday-row[data-type="memorial"] .selected-birthday-age{color:#626b7e}
+@media(max-width:600px){.upcoming-item[data-type="memorial"] .birthday-age{font-size:9px;max-width:38%}}
