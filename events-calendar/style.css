@@ -201,3 +201,13 @@ main{padding:16px 0 20px}
 .selected-birthday-row[data-type="memorial"] .selected-birthday-age{
   color:#737b89!important;
 }
+
+.selected-birthday-row{
+  border-color:hsl(var(--event-hue) 65% 87%);
+  background:linear-gradient(100deg,hsl(var(--event-hue) 85% 96%),hsl(var(--event-hue) 75% 99%));
+}
+.selected-birthday-row .selected-birthday-age{color:hsl(var(--event-hue) 48% 38%)!important}
+.selected-birthday-row[data-type="memorial"]{
+  border-color:#d9dce5;
+  background:linear-gradient(100deg,#f0f1f4,#fafbfc);
+}
