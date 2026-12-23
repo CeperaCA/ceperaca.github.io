@@ -88,21 +88,6 @@
     }).join("");
   }
 
-  function renderPeople(){
-    const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
-    const list=sortPeople(people).filter(p=>(p.name+" "+(p.relation||"")).toLocaleLowerCase("ru").includes(query));
-    if(!list.length){
-      $("peopleList").innerHTML='<div class="empty-state"><b>🌱</b>'+(people.length?"Ничего не найдено. Попробуйте изменить запрос.":"Здесь пока пусто. Добавьте первый день рождения!")+'</div>';
-      return;
-    }
-    $("peopleList").innerHTML=list.map((p,i)=>{
-      const b=birthdayParts(p), age=ageOn(p,new Date().getFullYear());
-      const ageText=age!==null ? age+" "+ageWord(age) : (b.year ? "Год рождения" : "Возраст не указан");
-      return `<article class="person-row"><div class="avatar">${avatarIcons[i%avatarIcons.length]}</div><div class="person-main"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(p.relation||"Родственник")}</span></div><div class="person-date"><strong>${b.day} ${monthShort[b.month]}</strong><span>${ageText}</span></div><button class="person-edit" type="button" data-edit="${escapeHtml(p.id)}" aria-label="Редактировать ${escapeHtml(p.name)}" title="Редактировать">···</button></article>`;
-    }).join("");
-  }
-  function ageWord(n){const a=n%10,b=n%100;if(b>=11&&b<=14)return "лет";if(a===1)return "год";if(a>=2&&a<=4)return "года";return "лет";}
-
   function render(){renderStats();renderCalendar();renderUpcoming();renderPeople();}
   function openForm(person){
     $("personForm").reset();
