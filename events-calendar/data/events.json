@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Серёжа",
+    "date": "1998-10-01",
+    "type": "birthday"
+  },
+  {
+    "name": "Маша",
+    "date": "1999-01-22",
+    "type": "birthday"
+  },
+  {
+    "name": "Димка",
+    "date": "2024-05-05",
+    "type": "birthday"
+  },
+  {
+    "name": "Лёшка",
+    "date": "2026-02-05",
+    "type": "birthday"
+  },
+  {
+    "name": "Саша",
+    "date": "02-01",
+    "type": "birthday"
+  },
+  {
+    "name": "Милена",
+    "date": "12-26",
+    "type": "birthday"
+  },
+  {
+    "name": "Димка",
+    "date": "2024-12-21",
+    "type": "birthday"
+  },
+  {
+    "name": "Мама",
+    "date": "1976-01-14",
+    "type": "birthday"
+  },
+  {
+    "name": "Папа",
+    "date": "1973-12-25",
+    "type": "birthday"
+  },
+  {
+    "name": "Бабушка Надя",
+    "date": "1955-11-09",
+    "type": "birthday"
+  },
+  {
+    "name": "Дедушка Витя",
+    "date": "1950-10-14",
+    "type": "birthday"
+  },
+  {
+    "name": "Мама",
+    "date": "1975-03-18",
+    "type": "birthday"
+  },
+  {
+    "name": "Бабушка Наташа",
+    "date": "1953-11-18",
+    "type": "birthday"
+  },
+  {
+    "name": "Дедушка Коля",
+    "date": "1955-06-01",
+    "type": "birthday"
+  },
+  {
+    "name": "Даня",
+    "date": "1998-07-10",
+    "type": "birthday"
+  },
+  {
+    "name": "Таня",
+    "date": "1997-05-18",
+    "type": "birthday"
+  },
+  {
+    "name": "Настя",
+    "date": "01-18",
+    "type": "birthday"
+  },
+  {
+    "name": "Марина",
+    "date": "1991-06-28",
+    "type": "birthday"
+  },
+  {
+    "name": "Серёжа и Маша",
+    "date": "2023-07-22",
+    "type": "wedding"
+  }
+]
