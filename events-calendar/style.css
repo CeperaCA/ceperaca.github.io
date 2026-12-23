@@ -78,3 +78,20 @@ main{padding:16px 0 20px}
 .upcoming-item[data-type="wedding"]{border-color:#f5d8e8!important;border-left-color:#d978a8!important;background:linear-gradient(100deg,#fff0f7 0%,#fffafd 100%)!important}
 .upcoming-item[data-type="wedding"] .birthday-date,.upcoming-item[data-type="wedding"] .birthday-when{color:#bd5689!important}
 .selected-birthday-row[data-type="wedding"]{background:linear-gradient(100deg,#fff0f7,#fffafd);border-color:#f5d8e8}
+
+/* Version 0.13: clear two-line event list and selected event labels */
+.upcoming-item{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}
+.upcoming-event-content{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}
+.upcoming-event-content>strong{display:block;font-size:13px;line-height:1.35}
+.upcoming-event-content .event-type{display:block;font-size:9px;line-height:1.3}
+.upcoming-event-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:3px}
+.upcoming-event-meta .birthday-when,.upcoming-event-meta .birthday-age{display:inline-block;font-size:10px;line-height:1.3}
+.upcoming-event-meta .birthday-when:before{content:none!important}
+.selected-birthday-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.selected-birthday-name .event-type{display:block;font-size:9px;line-height:1.3}
+.selected-birthday-age{white-space:nowrap}
+@media(max-width:600px){
+ .upcoming-item{align-items:center!important;gap:9px!important}
+ .upcoming-event-content>strong{font-size:12px}
+ .upcoming-event-meta .birthday-when,.upcoming-event-meta .birthday-age{font-size:9px}
+}
