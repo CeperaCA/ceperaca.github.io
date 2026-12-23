@@ -107,7 +107,20 @@
       const b=birthdayParts(p);
       return b&&b.month===m-1&&b.day===d;
     });
-    if(matches.length)showToast(matches.map(p=>p.name).join(" · "));
+    if(matches.length){
+      const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
+      $("selectedDateTitle").textContent="Дни рождения — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
+      $("selectedBirthdaysList").innerHTML=matches.map(person=>{
+        const b=birthdayParts(person);
+        const age=b.year?selectedDate.getFullYear()-b.year:null;
+        const ageText=age!==null&&age>=0?age+" "+ageWord(age):"";
+        return `<div class="selected-birthday-row"><span class="selected-birthday-icon">🎂</span><span class="selected-birthday-name">${escapeHtml(person.name)}</span>${ageText?`<span class="selected-birthday-age">${ageText}</span>`:""}</div>`;
+      }).join("");
+      $("selectedBirthdays").hidden=false;
+      $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{
+      $("selectedBirthdays").hidden=true;
+    }
   });
 
   async function init(){
