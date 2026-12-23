@@ -92,7 +92,7 @@
     }
     $("peopleList").innerHTML=list.map((p,i)=>{
       const b=birthdayParts(p), age=ageOn(p,new Date().getFullYear());
-      const ageText=age!==null ? age+" "+ageWord(age) : (b.year ? "Год рождения" : "Без указания года");
+      const ageText=age!==null ? age+" "+ageWord(age) : (b.year ? "Год рождения" : "Возраст не указан");
       return `<article class="person-row"><div class="avatar">${avatarIcons[i%avatarIcons.length]}</div><div class="person-main"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(p.relation||"Родственник")}</span></div><div class="person-date"><strong>${b.day} ${monthShort[b.month]}</strong><span>${ageText}</span></div><button class="person-edit" type="button" data-edit="${escapeHtml(p.id)}" aria-label="Редактировать ${escapeHtml(p.name)}" title="Редактировать">···</button></article>`;
     }).join("");
   }
@@ -103,7 +103,9 @@
     $("personForm").reset();
     $("personId").value=person?.id||"";
     $("personName").value=person?.name||"";
-    $("personBirthday").value=person?.birthday||"";
+    const parts=person?birthdayParts(person):null;
+    $("personBirthday").value=parts?("2000-"+pad(parts.month+1)+"-"+pad(parts.day)):"";
+    $("personYear").value=parts?.year||"";
     $("personRelation").value=person?.relation||"";
     $("personNote").value=person?.note||"";
     $("dialogTitle").textContent=person?"Изменить запись":"Новый день рождения";
@@ -118,8 +120,11 @@
   $("personForm").addEventListener("submit",event=>{
     event.preventDefault();
     const id=$("personId").value || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
-    const record={id,name:$("personName").value.trim(),birthday:$("personBirthday").value,relation:$("personRelation").value.trim(),note:$("personNote").value.trim()};
-    if(!record.name || !birthdayParts(record)){showToast("Проверьте имя и дату рождения.");return;}
+    const selected=$("personBirthday").value;
+    const selectedParts=parseBirthday(selected);
+    const year=$("personYear").value.trim();
+    const record={id,name:$("personName").value.trim(),birthday:selectedParts?(year?year+"-"+selected.slice(5):selected.slice(5)):"",relation:$("personRelation").value.trim(),note:$("personNote").value.trim()};
+    if(!record.name || !birthdayParts(record) || (year && (!/^\\d{4}$/.test(year)||Number(year)<1900||Number(year)>2100))){showToast("Проверьте имя, дату и год рождения.");return;}
     const index=people.findIndex(p=>String(p.id)===String(id));
     if(index>=0)people[index]=record;else people.push(record);
     saveLocal();render();closeForm();showToast(index>=0?"Запись обновлена":"День рождения добавлен");
