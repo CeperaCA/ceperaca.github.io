@@ -77,8 +77,8 @@
     $("upcomingList").innerHTML=upcoming.map(({person,next})=>{
       const date=next.date;
       const ageText=next.age!==null&&next.age>0?next.age+" "+ageWord(next.age):"";
-      const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span> — <strong>${escapeHtml(person.name)}</strong> — <span class="birthday-when">${left}</span>${ageText?" · "+ageText:""}</div>`;
+      const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+(next.days%10===1&&next.days%100!==11?"день":next.days%10>=2&&next.days%10<=4&&(next.days%100<12||next.days%100>14)?"дня":"дней");
+      return `<div class="upcoming-item"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span><strong>${escapeHtml(person.name)}</strong><span class="birthday-when">${left}</span>${ageText?`<span class="birthday-age">${ageText}</span>`:""}</div>`;
     }).join("");
   }
 
