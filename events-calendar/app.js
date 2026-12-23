@@ -119,7 +119,7 @@
       const displayYears=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(next.years,event.yearsAtEnd):next.years;
       const detail=displayYears>0?displayYears+" "+ageWord(displayYears):"";
       const hue=(index*137.508)%360;
-      return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><span class="event-icon" aria-hidden="true">${info.icon}</span><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
+      return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
     }).join("");
   }
   function render(){renderCalendar();renderUpcoming();}
@@ -139,7 +139,7 @@
         const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
         const detail=years>=0?years+" "+ageWord(years):"";
         const hue=(matches.indexOf(event)*137.508)%360;
-        return `<div class="upcoming-item selected-event-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><span class="selected-event-icon" aria-hidden="true">${info.icon}</span><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
+        return `<div class="upcoming-item selected-event-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${d} ${monthFull[m-1]}</strong></span></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
       $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
