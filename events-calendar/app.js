@@ -41,6 +41,11 @@
     const today=new Date();today.setHours(0,0,0,0);
     let date=new Date(today.getFullYear(),p.month,p.day);
     if(date<today)date=new Date(today.getFullYear()+1,p.month,p.day);
+    if(event.endDate){
+      const end=parseDate(event.endDate);
+      const lastPossible=new Date(end.year,end.month,end.day);
+      if(date>lastPossible)return null;
+    }
     return {date,days:Math.round((date-today)/86400000),years:date.getFullYear()-p.year};
   };
   const sorted = list => [...list].sort((a,b)=>{
@@ -74,7 +79,9 @@
     }
     for(const [date,names] of weddings){
       const unique=[...new Set(names)];
-      result.push({name:unique.join(" и "),date,type:"wedding"});
+      const spouses=people.filter(person=>person.wedding===date);
+      const deathDates=spouses.filter(person=>person.memorial).map(person=>person.memorial).sort();
+      result.push({name:unique.join(" и "),date,type:"wedding",...(deathDates.length?{endDate:deathDates[0]}:{})});
     }
     return sorted(result);
   }
@@ -90,7 +97,7 @@
       const d=new Date(start);d.setDate(start.getDate()+i);
       const matches=events.filter(e=>{
         const p=eventParts(e);
-        return p&&p.month===d.getMonth()&&p.day===d.getDate();
+        return p&&p.month===d.getMonth()&&p.day===d.getDate()&&(!e.endDate||d<=new Date(...e.endDate.split("-").map((v,i)=>i===1?Number(v)-1:Number(v))));
       });
       const classes=["day",d.getMonth()!==month?"muted":"",d.getTime()===today.getTime()?"today":"",matches.length?"has-birthday":""].filter(Boolean).join(" ");
       html+=`<button class="${classes}" type="button" data-day="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}" title="${escapeHtml(matches.map(e=>e.name).join(", "))}"><span class="day-number">${d.getDate()}</span>${matches.length?'<span class="day-event-icons">'+matches.slice(0,4).map(e=>'<span aria-hidden="true">'+typeOf(e).icon+'</span>').join("")+'</span>':''}${matches.length>4?'<span class="day-more">+'+(matches.length-4)+'</span>':''}</button>`;
@@ -120,7 +127,8 @@
     const day=event.target.closest("[data-day]");
     if(!day)return;
     const [,m,d]=day.dataset.day.split("-").map(Number);
-    const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d;});
+    const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
+    const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d&&(!e.endDate||selectedDate<=new Date(...e.endDate.split("-").map((v,i)=>i===1?Number(v)-1:Number(v))));});
     if(matches.length){
       const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
       $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
