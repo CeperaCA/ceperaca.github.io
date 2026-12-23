@@ -48,14 +48,6 @@
     toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
   };
 
-  function renderStats(){
-    const now=new Date();
-    $("totalCount").textContent=people.length;
-    $("monthCount").textContent=people.filter(p=>birthdayParts(p)?.month===now.getMonth()).length;
-    const next=people.map(p=>nextBirthday(p)).filter(Boolean).sort((a,b)=>a.days-b.days)[0];
-    $("nextCount").textContent=next?(next.days===0?"Сегодня":next.days+" дн."):"—";
-  }
-
   function renderCalendar(){
     const year=viewDate.getFullYear(),month=viewDate.getMonth();
     $("monthLabel").textContent=monthNames[month]+" "+year;
@@ -86,12 +78,11 @@
       const date=next.date;
       const ageText=next.age!==null&&next.age>0?next.age+" "+ageWord(next.age):"";
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item"><div class="date-badge"><strong>${date.getDate()}</strong><span>${monthShort[date.getMonth()]}</span></div><div class="upcoming-info"><strong>${escapeHtml(person.name)}</strong><span>${ageText}</span></div><span class="days-left">${left}</span></div>`;
+      return `<div class="upcoming-item"><span class="date-badge"><strong>${pad(date.getDate())}</strong> <span>${monthShort[date.getMonth()]}</span></span> · <span class="upcoming-info"><strong>${escapeHtml(person.name)}</strong></span> · <span class="days-left">${left}</span>${ageText?" · "+ageText:""}</div>`;
     }).join("");
   }
 
   function render(){
-    renderStats();
     renderCalendar();
     renderUpcoming();
   }
