@@ -22,14 +22,6 @@
   };
   const birthdayParts = person => parseBirthday(person.birthday);
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const ageOn = (person,year) => {
-    const b=birthdayParts(person);
-    if(!b || !b.year) return null;
-    let age=year-b.year;
-    const now=new Date();
-    if(now.getMonth()<b.month || (now.getMonth()===b.month && now.getDate()<b.day)) age--;
-    return age>=0?age:null;
-  };
   const ageWord = n => {
     const a=n%10,b=n%100;
     if(b>=11&&b<=14)return "лет";
@@ -87,14 +79,14 @@
   function renderUpcoming(){
     const upcoming=people.map(person=>({person,next:nextBirthday(person)})).filter(x=>x.next).sort((a,b)=>a.next.days-b.next.days).slice(0,6);
     if(!upcoming.length){
-      $("upcomingList").innerHTML='<div class="empty-small">Пока нет записей.<br>Дни рождения появятся здесь после заполнения календаря.</div>';
+      $("upcomingList").innerHTML='<div class="empty-small">Нет данных</div>';
       return;
     }
     $("upcomingList").innerHTML=upcoming.map(({person,next})=>{
       const date=next.date;
-      const ageText=next.age!==null&&next.age>0?"Исполнится "+next.age:"День рождения";
+      const ageText=next.age!==null&&next.age>0?" · "+next.age+" "+ageWord(next.age):"";
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item"><div class="date-badge"><strong>${date.getDate()}</strong><span>${monthShort[date.getMonth()]}</span></div><div class="upcoming-info"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(person.relation||"Родственник")} · ${ageText}</span></div><span class="days-left">${left}</span></div>`;
+      return `<div class="upcoming-item"><div class="date-badge"><strong>${date.getDate()}</strong><span>${monthShort[date.getMonth()]}</span></div><div class="upcoming-info"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(person.relation)}${ageText}</span></div><span class="days-left">${left}</span></div>`;
     }).join("");
   }
 
@@ -134,7 +126,7 @@
       const data=await response.json();
       const list=Array.isArray(data)?data:data.birthdays;
       if(!Array.isArray(list))throw new Error("Invalid JSON format");
-      people=sorted(list.filter(p=>p&&typeof p.name==="string"&&birthdayParts(p)).map(p=>({
+      people=sorted(list.filter(p=>p&&typeof p.name==="string"&&birthdayParts(p.birthday)).map(p=>({
         id:String(p.id??""),
         name:p.name,
         birthday:p.birthday,
@@ -145,7 +137,7 @@
     }catch(error){
       people=[];
       render();
-      showToast("Не удалось загрузить birthdays.json");
+      showToast("Не удалось загрузить календарь");
     }
   }
   init();
