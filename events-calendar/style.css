@@ -298,7 +298,7 @@ main{padding:16px 0 20px}
 .selected-birthdays-list .selected-event-item[data-type="wedding"] .upcoming-event-content>strong,
 .selected-birthdays-list .selected-event-item[data-type="wedding"] .event-type,
 .selected-birthdays-list .selected-event-item[data-type="wedding"] .birthday-age{color:#6959b8!important}
-.selected-birthdays-list .selected-event-item[data-type="memorial"] .selected-event-icon{filter:grayscale(1)}
+/* v0.27: memorial candle icons remain in their original color */
 .upcoming-list .upcoming-item .event-icon{
   display:flex;flex:0 0 30px;width:30px;height:34px;align-items:center;justify-content:center;
   background:transparent!important;border:0!important;border-radius:0!important;
