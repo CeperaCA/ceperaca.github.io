@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const monthNames = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
   const monthShort = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+  const monthFull = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
   const typeInfo = {
     birthday:{label:"День рождения",icon:"🎂"},
     wedding:{label:"Годовщина свадьбы",icon:"💍"},
@@ -132,12 +133,13 @@
     const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
     const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d;});
     if(matches.length){
-      $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
+      $("selectedDateTitle").textContent="События — "+d+" "+monthFull[m-1]+" "+selectedDate.getFullYear();
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
         const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
         const detail=years>=0?years+" "+ageWord(years):"";
-        return `<div class="selected-birthday-row" style="--event-hue:${(matches.indexOf(event)*137.508)%360}" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
+        const hue=(matches.indexOf(event)*137.508)%360;
+        return `<div class="upcoming-item selected-event-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${d} ${monthFull[m-1]}</strong></span></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
       $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
