@@ -98,5 +98,20 @@
     "name": "Саша и Милена",
     "date": "2021-09-21",
     "type": "wedding"
+  },
+  {
+    "name": "Даня",
+    "date": "1998-12-04",
+    "type": "birthday"
+  },
+  {
+    "name": "Василиса",
+    "date": "2025-06-13",
+    "type": "birthday"
+  }
+  {
+    "name": "Таня и Даня",
+    "date": "2024-08-08",
+    "type": "wedding"
   }
 ]
