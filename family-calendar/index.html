@@ -13,13 +13,9 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Семейный календарь">
         <span class="brand-icon">🎂</span>
-        <span><strong>Семейный календарь</strong><small>Важные даты близких</small></span>
+        <span><strong>Семейный календарь</strong><small>Важные даты близких · версия 0.2</small></span>
       </a>
       <div class="top-actions">
-        <button class="icon-button" id="importButton" title="Импортировать JSON" aria-label="Импортировать JSON">↑</button>
-        <button class="icon-button" id="exportButton" title="Экспортировать JSON" aria-label="Экспортировать JSON">↓</button>
-        <button class="primary-button" id="addButton"><span>＋</span> Добавить</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
     </header>
 
@@ -42,7 +38,7 @@
       <div class="content-grid">
         <section class="panel calendar-panel">
           <div class="panel-heading">
-            <div><div class="eyebrow">ПЛАНИРОВЩИК</div><h2>Календарь</h2></div>
+            <div><div class="eyebrow">ПЛАНИРОВЩИК · ВЕРСИЯ 0.2</div><h2>Календарь</h2></div>
             <div class="month-controls">
               <button class="icon-button" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
               <strong id="monthLabel"></strong>
@@ -63,34 +59,11 @@
         </aside>
       </div>
 
-      <section class="panel people-panel">
-        <div class="panel-heading people-heading">
-          <div><div class="eyebrow">СЕМЕЙНЫЙ СПИСОК</div><h2>Дни рождения</h2></div>
-          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти родственника…" autocomplete="off"></label>
-        </div>
-        <div id="peopleList" class="people-list"></div>
-      </section>
       <p class="data-note"><span>ℹ</span> Изменения сохраняются в этом браузере. Чтобы обновить общий календарь, экспортируйте JSON и замените файл <code>data/birthdays.json</code> в репозитории.</p>
     </main>
-    <footer>Семейный календарь <span>·</span> Версия 1.0</footer>
+    <footer>Семейный календарь <span>·</span> Версия 0.2</footer>
   </div>
 
-  <dialog id="personDialog" class="person-dialog">
-    <form id="personForm" method="dialog">
-      <div class="dialog-heading"><div><div class="eyebrow">СЕМЕЙНЫЕ ДАТЫ</div><h2 id="dialogTitle">Новый день рождения</h2></div><button type="button" class="icon-button close-button" id="closeDialog" aria-label="Закрыть">×</button></div>
-      <input type="hidden" id="personId">
-      <label>Имя и фамилия<input id="personName" type="text" maxlength="80" placeholder="Например, Анна Иванова" required></label>
-      <label>День и месяц рождения<input id="personBirthday" type="date" required></label>
-      <div class="form-row">
-        <label>Год рождения <span class="optional">(необязательно)</span><input id="personYear" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Например, 1985"></label>
-        <label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
-      </div>
-      <label>Заметка <span class="optional">(необязательно)</span><textarea id="personNote" rows="2" maxlength="240" placeholder="Любая полезная заметка"></textarea></label>
-      <p class="dialog-hint">Если год рождения неизвестен, оставьте поле пустым. Будут сохранены только день и месяц.</p>
-      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
-      <button type="button" class="delete-button" id="deleteButton" hidden>Удалить запись</button>
-    </form>
-  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
