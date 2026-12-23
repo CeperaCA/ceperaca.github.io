@@ -154,3 +154,24 @@ main{padding:16px 0 20px}
 .upcoming-item[data-type="memorial"] .birthday-age{color:#626b7e!important;font-size:10px;font-weight:800;white-space:normal;text-align:right;max-width:34%}
 .selected-birthday-row[data-type="memorial"] .selected-birthday-age{color:#626b7e}
 @media(max-width:600px){.upcoming-item[data-type="memorial"] .birthday-age{font-size:9px;max-width:38%}}
+
+
+/* Version 0.23: preserve wedding anniversaries after a spouse's death;
+   use each event's own hue so positions 2 and 5 are clearly distinct. */
+.upcoming-list .upcoming-item{
+  border-color:hsl(var(--event-hue) 65% 86%)!important;
+  border-left-color:hsl(var(--event-hue) 62% 55%)!important;
+  background:linear-gradient(100deg,hsl(var(--event-hue) 85% 95%) 0%,hsl(var(--event-hue) 75% 99%) 100%)!important;
+}
+.upcoming-list .upcoming-item[data-type="wedding"],
+.upcoming-list .upcoming-item[data-type="memorial"]{
+  border-color:hsl(var(--event-hue) 65% 86%)!important;
+  border-left-color:hsl(var(--event-hue) 62% 55%)!important;
+  background:linear-gradient(100deg,hsl(var(--event-hue) 85% 95%) 0%,hsl(var(--event-hue) 75% 99%) 100%)!important;
+}
+.upcoming-list .upcoming-item .birthday-date,
+.upcoming-list .upcoming-item .birthday-when,
+.upcoming-list .upcoming-item .upcoming-event-content .event-type,
+.upcoming-list .upcoming-item .birthday-age{
+  color:hsl(var(--event-hue) 42% 40%)!important;
+}
