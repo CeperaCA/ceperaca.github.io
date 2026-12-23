@@ -85,7 +85,7 @@
     "type": "birthday"
   },
   {
-    "name": "Марина",
+    "name": "Маришка",
     "date": "1991-06-28",
     "type": "birthday"
   },
@@ -133,5 +133,20 @@
     "name": "Катя и Дима",
     "date": "2023-07-08",
     "type": "wedding"
+  },
+  {
+    "name": "Дядя Юра",
+    "date": "1967-09-20",
+    "type": "birthday"
+  },
+  {
+    "name": "Тётя Ира",
+    "date": "1971-03-23",
+    "type": "birthday"
+  },
+  {
+    "name": "Тёма (Маришки и Лёши)",
+    "date": "2021-01-28",
+    "type": "birthday"
   }
 ]
