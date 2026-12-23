@@ -7,15 +7,14 @@ main{padding:24px 0 30px}
 @media(max-width:850px){.app-shell{padding:0 19px 12px}.content-grid{grid-template-columns:1fr}.upcoming-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.app-shell{padding:0 13px 10px}.topbar{height:69px}.brand-icon{width:38px;height:38px}.brand strong{font-size:13px}.brand small{font-size:10px}main{padding:22px 0 26px}.stats{gap:7px;margin-bottom:13px}.stat-card{padding:11px 9px;gap:7px;border-radius:13px}.stat-icon{width:33px;height:33px;border-radius:10px;font-size:16px}.stat-card strong{font-size:18px}.stat-card div span{font-size:9px}.panel{padding:15px 12px;border-radius:15px}.panel-heading{align-items:flex-start;flex-wrap:wrap}.panel-heading h2{font-size:17px}.month-controls{width:100%;justify-content:space-between;gap:5px}.month-controls strong{flex:1;font-size:12px}.month-controls .icon-button{width:31px;height:31px}.today-button{padding:7px 9px}.calendar-weekdays,.calendar-grid{gap:3px}.day{min-height:49px;padding:5px 2px;border-radius:8px}.day-number{font-size:11px}.day-dots i{width:4px;height:4px}.upcoming-list{grid-template-columns:1fr 1fr;gap:6px}.upcoming-item{gap:7px;padding:8px 6px}.date-badge{width:34px;height:39px;flex-basis:34px}.date-badge strong{font-size:14px}.upcoming-info strong{font-size:10px}.upcoming-info span{font-size:9px}.days-left{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-/* Version 0.7: simple single-line upcoming birthdays */
-.upcoming-list{display:flex;flex-direction:column;gap:0}
-.upcoming-item{display:block;padding:11px 2px;border-radius:0;background:transparent;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink)}
+
+/* Version 0.8: upcoming birthdays are full-width text rows */
+.upcoming-list{display:block!important;width:100%;min-width:0}
+.upcoming-item{display:block!important;width:100%;min-width:0;margin:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font-size:14px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 .upcoming-item:last-child{border-bottom:0}
-.upcoming-item .date-badge,.upcoming-item .upcoming-info{display:contents}
-.upcoming-item .date-badge strong,.upcoming-item .date-badge span,.upcoming-item .upcoming-info strong,.upcoming-item .upcoming-info span,.upcoming-item .days-left{display:inline;font-size:13px;font-weight:500;color:inherit;white-space:normal;overflow:visible}
-.upcoming-item .date-badge strong{font-weight:700}
-.upcoming-item .date-badge span{margin:0;text-transform:lowercase}
-.upcoming-item .upcoming-info strong{font-weight:700}
-.upcoming-item .days-left{color:var(--muted)}
-.empty-small{padding:18px 2px;text-align:left}
-@media(max-width:600px){.upcoming-list{display:flex;gap:0}.upcoming-item{padding:10px 1px;font-size:12px}.upcoming-item .date-badge strong,.upcoming-item .date-badge span,.upcoming-item .upcoming-info strong,.upcoming-item .upcoming-info span,.upcoming-item .days-left{font-size:12px}}
+.upcoming-item .date-badge,.upcoming-item .upcoming-info{display:inline!important;width:auto;height:auto;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;vertical-align:baseline}
+.upcoming-item .date-badge strong,.upcoming-item .date-badge span,.upcoming-item .upcoming-info strong,.upcoming-item .upcoming-info span,.upcoming-item .days-left{display:inline!important;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;white-space:normal;overflow:visible;text-overflow:clip}
+.upcoming-item .date-badge strong,.upcoming-item .upcoming-info strong{font-weight:700}
+.upcoming-item .date-badge span{font-size:inherit;text-transform:lowercase;font-weight:400}
+.upcoming-item .days-left{color:var(--muted);font-size:inherit;font-weight:400}
+.empty-small{padding:18px 0;text-align:left}
