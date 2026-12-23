@@ -13,32 +13,21 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Семейный календарь">
         <span class="brand-icon">🎂</span>
-        <span><strong>Семейный календарь</strong><small>Важные даты близких · версия 0.2</small></span>
+        <span><strong>Семейный календарь</strong><small>0.3</small></span>
       </a>
-      <div class="top-actions">
-      </div>
     </header>
 
     <main>
-      <section class="welcome">
-        <div>
-          <div class="eyebrow">НАША СЕМЬЯ · ВАЖНЫЕ МОМЕНТЫ</div>
-          <h1>Помним о важных<br class="mobile-break"> датах ❤️</h1>
-          <p>Все дни рождения близких — в одном месте.</p>
-        </div>
-        <div class="welcome-art" aria-hidden="true">🎈 🎁 🎉</div>
-      </section>
-
       <section class="stats" aria-label="Сводка">
-        <article class="stat-card"><span class="stat-icon lavender">👨‍👩‍👧‍👦</span><div><strong id="totalCount">0</strong><span>В календаре</span></div></article>
+        <article class="stat-card"><span class="stat-icon lavender">👨‍👩‍👧‍👦</span><div><strong id="totalCount">0</strong><span>Всего</span></div></article>
         <article class="stat-card"><span class="stat-icon peach">🎂</span><div><strong id="monthCount">0</strong><span>В этом месяце</span></div></article>
-        <article class="stat-card"><span class="stat-icon mint">🎁</span><div><strong id="nextCount">—</strong><span>Ближайший праздник</span></div></article>
+        <article class="stat-card"><span class="stat-icon mint">🎁</span><div><strong id="nextCount">—</strong><span>Ближайший</span></div></article>
       </section>
 
       <div class="content-grid">
         <section class="panel calendar-panel">
           <div class="panel-heading">
-            <div><div class="eyebrow">ПЛАНИРОВЩИК · ВЕРСИЯ 0.2</div><h2>Календарь</h2></div>
+            <h2>Календарь</h2>
             <div class="month-controls">
               <button class="icon-button" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
               <strong id="monthLabel"></strong>
@@ -50,18 +39,14 @@
             <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
           </div>
           <div class="calendar-grid" id="calendarGrid"></div>
-          <div class="calendar-legend"><span><i class="legend-dot birthday-dot"></i> День рождения</span><span><i class="legend-dot today-dot"></i> Сегодня</span></div>
         </section>
 
         <aside class="panel upcoming-panel">
-          <div class="panel-heading"><div><div class="eyebrow">НЕ ЗАБУДЬ ПОЗДРАВИТЬ</div><h2>Ближайшие</h2></div><span class="heading-emoji">✨</span></div>
+          <div class="panel-heading"><h2>Ближайшие дни рождения</h2></div>
           <div id="upcomingList" class="upcoming-list"></div>
         </aside>
       </div>
-
-      <p class="data-note"><span>ℹ</span> Календарь загружает дни рождения из общего файла <code>data/birthdays.json</code>. Данные обновляются в репозитории GitHub.</p>
     </main>
-    <footer>Семейный календарь <span>·</span> Версия 0.2</footer>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
