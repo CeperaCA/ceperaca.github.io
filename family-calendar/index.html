@@ -81,11 +81,11 @@
       <input type="hidden" id="personId">
       <label>Имя и фамилия<input id="personName" type="text" maxlength="80" placeholder="Например, Анна Иванова" required></label>
       <div class="form-row">
-        <label>Дата рождения<input id="personBirthday" type="date" required></label>
-        <label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
+        <label>День и месяц рождения<input id="personBirthday" type="date" required></label>
+        <label>Год рождения <span class="optional">(необязательно)</span><input id="personYear" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Например, 1985"></label><label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
       </div>
       <label>Заметка <span class="optional">(необязательно)</span><textarea id="personNote" rows="2" maxlength="240" placeholder="Любая полезная заметка"></textarea></label>
-      <p class="dialog-hint">Год рождения можно не указывать — тогда календарь будет показывать только день и месяц.</p>
+      <p class="dialog-hint">Если год рождения неизвестен, оставьте поле пустым. Будут сохранены только день и месяц.</p>
       <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
       <button type="button" class="delete-button" id="deleteButton" hidden>Удалить запись</button>
     </form>
