@@ -1,0 +1,129 @@
+(() => {
+  "use strict";
+  const DATA_URL = new URL("./data/events.json", document.baseURI).href;
+  const $ = id => document.getElementById(id);
+  const monthNames = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  const monthShort = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+  const typeInfo = {
+    birthday:{label:"День рождения",icon:"🎂"},
+    wedding:{label:"Годовщина свадьбы",icon:"💍"}
+  };
+  let events = [];
+  let viewDate = new Date();
+  let toastTimer;
+  const pad = n => String(n).padStart(2,"0");
+  const parseDate = value => {
+    if (/^\d{2}-\d{2}$/.test(value || "")) {
+      const [m,d] = value.split("-").map(Number);
+      const date = new Date(2000,m-1,d);
+      return date.getMonth()===m-1 && date.getDate()===d ? {year:null,month:m-1,day:d} : null;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+    const [y,m,d] = value.split("-").map(Number);
+    const date = new Date(y,m-1,d);
+    return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d ? {year:y,month:m-1,day:d} : null;
+  };
+  const eventParts = event => parseDate(event.date);
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ageWord = n => {
+    const a=n%10,b=n%100;
+    if(b>=11&&b<=14)return "лет";
+    if(a===1)return "год";
+    if(a>=2&&a<=4)return "года";
+    return "лет";
+  };
+  const daysWord = n => {
+    const a=n%10,b=n%100;
+    if(b>=11&&b<=14)return "дней";
+    if(a===1)return "день";
+    if(a>=2&&a<=4)return "дня";
+    return "дней";
+  };
+  const nextEvent = event => {
+    const p=eventParts(event);
+    if(!p)return null;
+    const today=new Date();today.setHours(0,0,0,0);
+    let date=new Date(today.getFullYear(),p.month,p.day);
+    if(date<today)date=new Date(today.getFullYear()+1,p.month,p.day);
+    return {date,days:Math.round((date-today)/86400000),years:p.year?date.getFullYear()-p.year:null};
+  };
+  const sorted = list => [...list].sort((a,b)=>{
+    const x=eventParts(a),y=eventParts(b);
+    return x.month-y.month||x.day-y.day||a.name.localeCompare(b.name,"ru");
+  });
+  const showToast = message => {
+    $("toast").textContent=message;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
+  };
+  const typeOf = event => typeInfo[event.type] || typeInfo.birthday;
+  function renderCalendar(){
+    const year=viewDate.getFullYear(),month=viewDate.getMonth();
+    $("monthLabel").textContent=monthNames[month]+" "+year;
+    const first=new Date(year,month,1);
+    const offset=(first.getDay()+6)%7;
+    const start=new Date(year,month,1-offset);
+    const today=new Date();today.setHours(0,0,0,0);
+    let html="";
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const matches=events.filter(e=>{
+        const p=eventParts(e);
+        return p&&p.month===d.getMonth()&&p.day===d.getDate();
+      });
+      const classes=["day",d.getMonth()!==month?"muted":"",d.getTime()===today.getTime()?"today":"",matches.length?"has-birthday":""].filter(Boolean).join(" ");
+      html+=`<button class="${classes}" type="button" data-day="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}" title="${escapeHtml(matches.map(e=>e.name).join(", "))}"><span class="day-number">${d.getDate()}</span>${matches.length?'<span class="day-dots">'+matches.slice(0,4).map(()=>'<i></i>').join("")+'</span>':''}${matches.length>4?'<span class="day-more">+'+(matches.length-4)+'</span>':''}</button>`;
+    }
+    $("calendarGrid").innerHTML=html;
+  }
+  function renderUpcoming(){
+    const upcoming=events.map(event=>({event,next:nextEvent(event)})).filter(x=>x.next&&x.next.days>=0&&x.next.days<=30).sort((a,b)=>a.next.days-b.next.days);
+    if(!upcoming.length){
+      $("upcomingList").innerHTML='<div class="empty-small">В ближайшие 30 дней событий нет</div>';
+      return;
+    }
+    $("upcomingList").innerHTML=upcoming.map(({event,next})=>{
+      const info=typeOf(event),date=next.date;
+      const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
+      const detail=event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
+      const detailLabel=event.type==="wedding"?"лет вместе":detail;
+      return `<div class="upcoming-item" data-type="${escapeHtml(event.type)}"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span><span class="birthday-when">${left}</span>${detailLabel?`<span class="birthday-age">${detailLabel}</span>`:""}</div>`;
+    }).join("");
+  }
+  function render(){renderCalendar();renderUpcoming();}
+  $("prevMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar();});
+  $("nextMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();});
+  $("todayButton").addEventListener("click",()=>{viewDate=new Date();renderCalendar();});
+  $("calendarGrid").addEventListener("click",event=>{
+    const day=event.target.closest("[data-day]");
+    if(!day)return;
+    const [,m,d]=day.dataset.day.split("-").map(Number);
+    const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d;});
+    if(matches.length){
+      const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
+      $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
+      $("selectedBirthdaysList").innerHTML=matches.map(event=>{
+        const p=eventParts(event),info=typeOf(event);
+        const years=p.year?selectedDate.getFullYear()-p.year:null;
+        const detail=event.type==="wedding"&&years!==null?years+" "+ageWord(years)+" вместе":event.type==="birthday"&&years!==null&&years>=0?years+" "+ageWord(years):"";
+        return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
+      }).join("");
+      $("selectedBirthdays").hidden=false;
+      $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }else{$("selectedBirthdays").hidden=true;}
+  });
+  async function init(){
+    try{
+      const response=await fetch(DATA_URL,{cache:"no-store"});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const data=await response.json();
+      if(!Array.isArray(data))throw new Error("JSON должен содержать массив событий");
+      const valid=data.filter(e=>e&&typeof e.name==="string"&&e.name.trim()&&eventParts(e)&&typeInfo[e.type]);
+      if(valid.length!==data.length)throw new Error("В JSON есть события с неверным именем, датой или типом");
+      events=sorted(valid.map(e=>({name:e.name.trim(),date:e.date,type:e.type})));
+      render();
+    }catch(error){events=[];render();showToast("Ошибка загрузки events.json");console.error("Event calendar:",error);}
+  }
+  init();
+})();
