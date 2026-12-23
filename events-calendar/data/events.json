@@ -10,12 +10,12 @@
     "type": "birthday"
   },
   {
-    "name": "Димка",
+    "name": "Димочка",
     "date": "2024-05-05",
     "type": "birthday"
   },
   {
-    "name": "Лёшка",
+    "name": "Лёшенька",
     "date": "2026-02-05",
     "type": "birthday"
   },
@@ -207,6 +207,26 @@
   {
     "name": "Бабушка Маша и дедушка Петя",
     "date": "1966-07-27",
+    "type": "wedding"
+  },
+  {
+    "name": "Лёша",
+    "date": "1998-02-07",
+    "type": "birthday"
+  },
+  {
+    "name": "Лена",
+    "date": "1992-06-19",
+    "type": "birthday"
+  },
+  {
+    "name": "Соня",
+    "date": "2021-02-26",
+    "type": "birthday"
+  },
+  {
+    "name": "Лёша и Лена",
+    "date": "2020-09-11",
     "type": "wedding"
   }
 ]
