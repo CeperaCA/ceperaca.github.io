@@ -12,7 +12,12 @@
 
   const pad = n => String(n).padStart(2,"0");
   const parseBirthday = value => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+    if (/^\\d{2}-\\d{2}$/.test(value || "")) {
+      const [m,d]=value.split("-").map(Number);
+      const date=new Date(2000,m-1,d);
+      return date.getMonth()===m-1 && date.getDate()===d ? {year:null,month:m-1,day:d} : null;
+    }
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value || "")) return null;
     const [y,m,d] = value.split("-").map(Number);
     const date = new Date(y,m-1,d);
     return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d ? {year:y,month:m-1,day:d} : null;
