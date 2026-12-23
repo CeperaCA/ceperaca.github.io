@@ -308,3 +308,19 @@ main{padding:16px 0 20px}
   .selected-birthdays-list .selected-event-item .selected-event-icon{flex-basis:42px;width:42px;height:46px;font-size:30px}
   .upcoming-list .upcoming-item .event-icon{flex-basis:25px;width:25px;font-size:20px}
 }
+
+
+/* Version 0.28: transparent calendar icons and compact page/header spacing */
+.brand-icon{
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.topbar{height:64px}
+main{padding-top:14px;padding-bottom:8px}
+.app-shell{padding-bottom:0}
+@media(max-width:600px){
+  .topbar{height:56px}
+  main{padding-top:10px;padding-bottom:6px}
+  .app-shell{padding-bottom:0}
+}
