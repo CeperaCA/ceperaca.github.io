@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Семейный календарь дней рождения.">
+  <title>Семейный календарь</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Семейный календарь">
+        <span class="brand-icon">🎂</span>
+        <span><strong>Семейный календарь</strong><small>Важные даты близких</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="importButton" title="Импортировать JSON" aria-label="Импортировать JSON">↑</button>
+        <button class="icon-button" id="exportButton" title="Экспортировать JSON" aria-label="Экспортировать JSON">↓</button>
+        <button class="primary-button" id="addButton"><span>＋</span> Добавить</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <div class="eyebrow">НАША СЕМЬЯ · ВАЖНЫЕ МОМЕНТЫ</div>
+          <h1>Помним о важных<br class="mobile-break"> датах ❤️</h1>
+          <p>Все дни рождения близких — в одном месте.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">🎈 🎁 🎉</div>
+      </section>
+
+      <section class="stats" aria-label="Сводка">
+        <article class="stat-card"><span class="stat-icon lavender">👨‍👩‍👧‍👦</span><div><strong id="totalCount">0</strong><span>В календаре</span></div></article>
+        <article class="stat-card"><span class="stat-icon peach">🎂</span><div><strong id="monthCount">0</strong><span>В этом месяце</span></div></article>
+        <article class="stat-card"><span class="stat-icon mint">🎁</span><div><strong id="nextCount">—</strong><span>Ближайший праздник</span></div></article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel calendar-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">ПЛАНИРОВЩИК</div><h2>Календарь</h2></div>
+            <div class="month-controls">
+              <button class="icon-button" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+              <strong id="monthLabel"></strong>
+              <button class="icon-button" id="nextMonth" aria-label="Следующий месяц">›</button>
+              <button class="today-button" id="todayButton">Сегодня</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-legend"><span><i class="legend-dot birthday-dot"></i> День рождения</span><span><i class="legend-dot today-dot"></i> Сегодня</span></div>
+        </section>
+
+        <aside class="panel upcoming-panel">
+          <div class="panel-heading"><div><div class="eyebrow">НЕ ЗАБУДЬ ПОЗДРАВИТЬ</div><h2>Ближайшие</h2></div><span class="heading-emoji">✨</span></div>
+          <div id="upcomingList" class="upcoming-list"></div>
+        </aside>
+      </div>
+
+      <section class="panel people-panel">
+        <div class="panel-heading people-heading">
+          <div><div class="eyebrow">СЕМЕЙНЫЙ СПИСОК</div><h2>Дни рождения</h2></div>
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти родственника…" autocomplete="off"></label>
+        </div>
+        <div id="peopleList" class="people-list"></div>
+      </section>
+      <p class="data-note"><span>ℹ</span> Изменения сохраняются в этом браузере. Чтобы обновить общий календарь, экспортируйте JSON и замените файл <code>data/birthdays.json</code> в репозитории.</p>
+    </main>
+    <footer>Семейный календарь <span>·</span> Версия 1.0</footer>
+  </div>
+
+  <dialog id="personDialog" class="person-dialog">
+    <form id="personForm" method="dialog">
+      <div class="dialog-heading"><div><div class="eyebrow">СЕМЕЙНЫЕ ДАТЫ</div><h2 id="dialogTitle">Новый день рождения</h2></div><button type="button" class="icon-button close-button" id="closeDialog" aria-label="Закрыть">×</button></div>
+      <input type="hidden" id="personId">
+      <label>Имя и фамилия<input id="personName" type="text" maxlength="80" placeholder="Например, Анна Иванова" required></label>
+      <div class="form-row">
+        <label>Дата рождения<input id="personBirthday" type="date" required></label>
+        <label>Родство<input id="personRelation" type="text" maxlength="50" placeholder="Например, бабушка"></label>
+      </div>
+      <label>Заметка <span class="optional">(необязательно)</span><textarea id="personNote" rows="2" maxlength="240" placeholder="Любая полезная заметка"></textarea></label>
+      <p class="dialog-hint">Год рождения можно не указывать — тогда календарь будет показывать только день и месяц.</p>
+      <div class="dialog-actions"><button type="button" class="secondary-button" id="cancelDialog">Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+      <button type="button" class="delete-button" id="deleteButton" hidden>Удалить запись</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
