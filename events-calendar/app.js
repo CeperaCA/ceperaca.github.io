@@ -87,7 +87,8 @@
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
       const detail=event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
-      const hue=(index*137.508)%360;\n      return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
+      const hue=(index*137.508)%360;
+      return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
     }).join("");
   }
   function render(){renderCalendar();renderUpcoming();}
