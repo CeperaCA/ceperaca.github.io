@@ -34,3 +34,41 @@ main{padding:24px 0 30px}
 .selected-birthday-name{font-weight:800;font-size:14px;color:#302d49}
 .selected-birthday-age{margin-left:auto;color:#7668c7;font-size:12px;font-weight:700;text-align:right}
 @media(max-width:600px){.selected-birthday-row{padding:10px 11px;gap:9px}.selected-birthday-icon{width:34px;height:34px;flex-basis:34px}.selected-birthday-name{font-size:13px}.selected-birthday-age{font-size:11px}}
+
+/* Version 0.11: tighter, consistent spacing */
+.app-shell{padding-left:20px;padding-right:20px;padding-bottom:8px}
+main{padding:16px 0 20px}
+.content-grid{gap:12px}
+.panel{padding:16px;border-radius:16px}
+.panel-heading{margin-bottom:13px}
+.calendar-weekdays,.calendar-grid{gap:4px}
+.day{min-height:58px;border-radius:9px}
+.upcoming-list{gap:7px!important}
+.upcoming-item{padding:10px 12px!important;border-radius:11px!important;display:flex!important;align-items:center;flex-wrap:wrap;gap:5px 9px;line-height:1.45!important}
+.upcoming-item .birthday-date{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:4px 7px;border-radius:7px;background:#fff9;border:1px solid currentColor;font-size:11px;letter-spacing:.1px}
+.upcoming-item strong{font-size:13px;letter-spacing:-.15px}
+.upcoming-item .birthday-when{font-size:11px;font-weight:700;white-space:nowrap}
+.upcoming-item .birthday-age{font-size:11px;font-weight:600;color:#77758d;white-space:nowrap}
+.upcoming-item .birthday-when:before{content:"·";margin-right:7px;color:currentColor;opacity:.5}
+@media(max-width:600px){
+  .app-shell{padding:0 10px 8px}
+  main{padding:12px 0 16px}
+  .content-grid{gap:10px}
+  .panel{padding:12px;border-radius:14px}
+  .panel-heading{margin-bottom:10px}
+  .calendar-weekdays,.calendar-grid{gap:3px}
+  .day{min-height:48px;border-radius:7px}
+  .upcoming-list{gap:6px!important}
+  .upcoming-item{padding:9px 10px!important;gap:4px 7px;font-size:12px!important}
+  .upcoming-item .birthday-date{min-width:48px;padding:3px 6px;font-size:10px}
+  .upcoming-item strong{font-size:12px}
+  .upcoming-item .birthday-when,.upcoming-item .birthday-age{font-size:10px}
+}
+.day{background:#f8f9fc;color:#34394c}
+.day.muted{background:#f3f4f8;color:#c9cbd4;border-color:#f0f1f5}
+.day.muted .day-number{color:#c6c9d3;font-weight:500}
+.day:not(.muted) .day-number{color:#34394c;font-weight:800}
+.day.muted.has-birthday{background:#faf4f5;color:#d9b8c2}
+.day.muted.has-birthday .day-number{color:#d9b8c2}
+.day:not(.muted).has-birthday{background:#ffe9ed;border-color:#ffd7df}
+.day:not(.muted).has-birthday .day-number{color:#a93658}
