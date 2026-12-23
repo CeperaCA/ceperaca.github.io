@@ -14,11 +14,6 @@
   let toastTimer;
   const pad = n => String(n).padStart(2,"0");
   const parseDate = value => {
-    if (/^\d{2}-\d{2}$/.test(value || "")) {
-      const [m,d] = value.split("-").map(Number);
-      const date = new Date(2000,m-1,d);
-      return date.getMonth()===m-1 && date.getDate()===d ? {year:null,month:m-1,day:d} : null;
-    }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
     const [y,m,d] = value.split("-").map(Number);
     const date = new Date(y,m-1,d);
@@ -46,7 +41,7 @@
     const today=new Date();today.setHours(0,0,0,0);
     let date=new Date(today.getFullYear(),p.month,p.day);
     if(date<today)date=new Date(today.getFullYear()+1,p.month,p.day);
-    return {date,days:Math.round((date-today)/86400000),years:p.year?date.getFullYear()-p.year:null};
+    return {date,days:Math.round((date-today)/86400000),years:date.getFullYear()-p.year};
   };
   const sorted = list => [...list].sort((a,b)=>{
     const x=eventParts(a),y=eventParts(b);
@@ -58,7 +53,29 @@
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
   };
-  const typeOf = event => typeInfo[event.type] || typeInfo.birthday;
+  const typeOf = event => typeInfo[event.type];
+  function buildEvents(data){
+    if(!data||!Array.isArray(data.people))throw new Error("JSON должен содержать массив people");
+    const people=data.people;
+    const valid=people.filter(p=>p&&typeof p.name==="string"&&p.name.trim()&&parseDate(p.birthday)&&(!p.wedding||parseDate(p.wedding))&&(!p.memorial||parseDate(p.memorial)));
+    if(valid.length!==people.length)throw new Error("В JSON есть человек с неверным именем или датой");
+    const result=[];
+    for(const person of people){
+      result.push({name:person.name.trim(),date:person.birthday,type:"birthday"});
+      if(person.memorial)result.push({name:person.name.trim(),date:person.memorial,type:"memorial"});
+    }
+    const weddings=new Map();
+    for(const person of people){
+      if(!person.wedding)continue;
+      if(!weddings.has(person.wedding))weddings.set(person.wedding,[]);
+      weddings.get(person.wedding).push(person.name.trim());
+    }
+    for(const [date,names] of weddings){
+      const unique=[...new Set(names)];
+      result.push({name:unique.join(" и "),date,type:"wedding"});
+    }
+    return sorted(result);
+  }
   function renderCalendar(){
     const year=viewDate.getFullYear(),month=viewDate.getMonth();
     $("monthLabel").textContent=monthNames[month]+" "+year;
@@ -87,7 +104,7 @@
     $("upcomingList").innerHTML=upcoming.map(({event,next},index)=>{
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
-      const detail=event.type==="memorial"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):event.type==="wedding"&&next.years!==null?next.years+" "+ageWord(next.years):event.type==="birthday"&&next.years!==null&&next.years>0?next.years+" "+ageWord(next.years):"";
+      const detail=next.years>0?next.years+" "+ageWord(next.years):"";
       const hue=(index*137.508)%360;
       return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
     }).join("");
@@ -106,8 +123,8 @@
       $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
-        const years=p.year?selectedDate.getFullYear()-p.year:null;
-        const detail=years!==null&&years>=0?(event.type==="memorial"?years+" "+ageWord(years):years+" "+ageWord(years)):"";
+        const years=selectedDate.getFullYear()-p.year;
+        const detail=years>=0?years+" "+ageWord(years):"";
         return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
       $("selectedBirthdays").hidden=false;
@@ -119,10 +136,7 @@
       const response=await fetch(DATA_URL,{cache:"no-store"});
       if(!response.ok)throw new Error("HTTP "+response.status);
       const data=await response.json();
-      if(!Array.isArray(data))throw new Error("JSON должен содержать массив событий");
-      const valid=data.filter(e=>e&&typeof e.name==="string"&&e.name.trim()&&eventParts(e)&&typeInfo[e.type]);
-      if(valid.length!==data.length)throw new Error("В JSON есть события с неверным именем, датой или типом");
-      events=sorted(valid.map(e=>({name:e.name.trim(),date:e.date,type:e.type})));
+      events=buildEvents(data);
       render();
     }catch(error){events=[];render();showToast("Ошибка загрузки events.json");console.error("Event calendar:",error);}
   }
