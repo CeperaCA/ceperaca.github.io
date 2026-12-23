@@ -95,3 +95,20 @@ main{padding:16px 0 20px}
  .upcoming-event-content>strong{font-size:12px}
  .upcoming-event-meta .birthday-when,.upcoming-event-meta .birthday-age{font-size:9px}
 }
+
+
+/* Version 0.14: countdown below date, age aligned on the right */
+.upcoming-item{display:flex!important;align-items:center!important;gap:12px!important}
+.upcoming-item .birthday-date{display:flex!important;flex:0 0 76px;min-width:76px!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 5px!important;text-align:center;white-space:normal!important}
+.upcoming-item .birthday-date>strong{font-size:12px;line-height:1.2;color:inherit}
+.upcoming-item .birthday-date .birthday-when{display:block;font-size:9px;line-height:1.25;font-weight:700;white-space:normal;text-align:center;color:#8b7bcf}
+.upcoming-item .upcoming-event-content{flex:1;min-width:0}
+.upcoming-item .birthday-age{flex:0 0 auto;margin-left:auto;font-size:11px;font-weight:800;color:#77758d;white-space:nowrap;text-align:right}
+.upcoming-item[data-type="wedding"] .birthday-date .birthday-when{color:#bd5689}
+@media(max-width:600px){
+ .upcoming-item{gap:8px!important}
+ .upcoming-item .birthday-date{flex-basis:68px;min-width:68px!important;padding:6px 3px!important}
+ .upcoming-item .birthday-date>strong{font-size:11px}
+ .upcoming-item .birthday-date .birthday-when{font-size:8px}
+ .upcoming-item .birthday-age{font-size:9px}
+}
