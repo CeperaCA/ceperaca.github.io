@@ -127,3 +127,16 @@ main{padding:16px 0 20px}
  .upcoming-item .birthday-date>strong{font-size:11px}
  .upcoming-item .upcoming-date-column .birthday-when{font-size:8px}
 }
+
+
+/* Version 0.16: event icons in calendar and distinct colors for each upcoming event */
+.day-event-icons{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;flex-wrap:wrap;font-size:12px;line-height:1.15;min-height:14px}
+.day-event-icons span{display:inline-flex;align-items:center;justify-content:center}
+.day.has-birthday .day-event-icons{color:inherit}
+.day-more{font-size:8px;font-weight:800;color:#77708f}
+.upcoming-item{border-color:hsl(var(--event-hue) 65% 88%)!important;border-left-color:hsl(var(--event-hue) 62% 58%)!important;background:linear-gradient(100deg,hsl(var(--event-hue) 85% 96%) 0%,hsl(var(--event-hue) 75% 99%) 100%)!important}
+.upcoming-item .birthday-date{color:hsl(var(--event-hue) 48% 43%)!important}
+.upcoming-item .birthday-date>strong{color:inherit!important}
+.upcoming-item .birthday-when{color:hsl(var(--event-hue) 42% 48%)!important}
+.upcoming-item .upcoming-event-content .event-type{color:hsl(var(--event-hue) 42% 43%)}
+.upcoming-item .birthday-age{color:hsl(var(--event-hue) 30% 39%)!important}
