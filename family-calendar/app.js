@@ -78,7 +78,7 @@
       const date=next.date;
       const ageText=next.age!==null&&next.age>0?next.age+" "+ageWord(next.age):"";
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item"><span class="date-badge"><strong>${pad(date.getDate())}</strong> <span>${monthShort[date.getMonth()]}</span></span> · <span class="upcoming-info"><strong>${escapeHtml(person.name)}</strong></span> · <span class="days-left">${left}</span>${ageText?" · "+ageText:""}</div>`;
+      return `<div class="upcoming-item">${pad(date.getDate())} ${monthShort[date.getMonth()]} — <strong>${escapeHtml(person.name)}</strong> — ${left}${ageText?" · "+ageText:""}</div>`;
     }).join("");
   }
 
