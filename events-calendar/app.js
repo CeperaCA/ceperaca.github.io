@@ -61,7 +61,9 @@
     if(valid.length!==people.length)throw new Error("В JSON есть человек с неверным именем или датой");
     const result=[];
     for(const person of people){
-      result.push({name:person.name.trim(),date:person.birthday,type:"birthday"});
+      const birthYear=parseDate(person.birthday).year;
+      const ageAtDeath=person.memorial?parseDate(person.memorial).year-birthYear:null;
+      result.push({name:person.name.trim(),date:person.birthday,type:"birthday",...(ageAtDeath!==null?{ageAtDeath}:{})});
       if(person.memorial)result.push({name:person.name.trim(),date:person.memorial,type:"memorial"});
     }
     const weddings=new Map();
@@ -104,7 +106,8 @@
     $("upcomingList").innerHTML=upcoming.map(({event,next},index)=>{
       const info=typeOf(event),date=next.date;
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" "+daysWord(next.days);
-      const detail=next.years>0?next.years+" "+ageWord(next.years):"";
+      const displayYears=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:next.years;
+      const detail=displayYears>0?displayYears+" "+ageWord(displayYears):"";
       const hue=(index*137.508)%360;
       return `<div class="upcoming-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><div class="upcoming-date-column"><span class="birthday-date"><strong>${pad(date.getDate())} ${monthShort[date.getMonth()]}</strong></span><small class="birthday-when">${left}</small></div><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.icon} ${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
     }).join("");
@@ -123,7 +126,7 @@
       $("selectedDateTitle").textContent="События — "+d+" "+monthShort[m-1]+" "+selectedDate.getFullYear();
       $("selectedBirthdaysList").innerHTML=matches.map(event=>{
         const p=eventParts(event),info=typeOf(event);
-        const years=selectedDate.getFullYear()-p.year;
+        const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:selectedDate.getFullYear()-p.year;
         const detail=years>=0?years+" "+ageWord(years):"";
         return `<div class="selected-birthday-row" data-type="${escapeHtml(event.type)}"><span class="selected-birthday-icon">${info.icon}</span><span class="selected-birthday-name">${escapeHtml(event.name)}<small class="event-type">${info.label}</small></span>${detail?`<span class="selected-birthday-age">${detail}</span>`:""}</div>`;
       }).join("");
