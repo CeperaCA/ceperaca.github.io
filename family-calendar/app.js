@@ -69,16 +69,16 @@
   }
 
   function renderUpcoming(){
-    const upcoming=people.map(person=>({person,next:nextBirthday(person)})).filter(x=>x.next).sort((a,b)=>a.next.days-b.next.days).slice(0,6);
+    const upcoming=people.map(person=>({person,next:nextBirthday(person)})).filter(x=>x.next&&x.next.days>=0&&x.next.days<=30).sort((a,b)=>a.next.days-b.next.days);
     if(!upcoming.length){
-      $("upcomingList").innerHTML='<div class="empty-small">Нет данных</div>';
+      $("upcomingList").innerHTML='<div class="empty-small">В ближайшие 30 дней дней рождения нет</div>';
       return;
     }
     $("upcomingList").innerHTML=upcoming.map(({person,next})=>{
       const date=next.date;
       const ageText=next.age!==null&&next.age>0?next.age+" "+ageWord(next.age):"";
       const left=next.days===0?"Сегодня":next.days===1?"Завтра":"через "+next.days+" дн.";
-      return `<div class="upcoming-item">${pad(date.getDate())} ${monthShort[date.getMonth()]} — <strong>${escapeHtml(person.name)}</strong> — ${left}${ageText?" · "+ageText:""}</div>`;
+      return `<div class="upcoming-item"><span class="birthday-date">${pad(date.getDate())} ${monthShort[date.getMonth()]}</span> — <strong>${escapeHtml(person.name)}</strong> — <span class="birthday-when">${left}</span>${ageText?" · "+ageText:""}</div>`;
     }).join("");
   }
 
