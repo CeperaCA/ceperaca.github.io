@@ -227,7 +227,7 @@ document.addEventListener("selectstart",e=>e.preventDefault());document.addEvent
 <script>
 /* v0.55: convert emoji text nodes, including dynamically-created game content, to SVG images */
 (()=> {
-  const emojiPattern = /\\p{Extended_Pictographic}(?:\\uFE0F)?/gu;
+  const emojiPattern = /\p{Extended_Pictographic}(?:\uFE0F)?/gu;
   const excluded = new Set(["SCRIPT","STYLE","TEXTAREA","CODE"]);
   function convert(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
