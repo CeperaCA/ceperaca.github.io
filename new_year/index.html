@@ -64,8 +64,11 @@
 .world-map{width:100%;margin:22px auto 8px;text-align:center}
 .world-map img{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border-radius:12px}
 @media(max-width:620px){.world-map{margin:16px auto 6px}.world-map img{border-radius:8px}}
+
+/* v0.55: render emoji as Twemoji SVG images so Linux does not depend on installed emoji fonts */
+.emoji-svg{display:inline-block;width:1.12em;height:1.12em;vertical-align:-.18em;object-fit:contain;flex:0 0 auto}
 </style></head><body><div class="snow" id="snow"></div><div class="app">
-<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.54</span></div></header><main>
+<header class="top"><div class="brand">НОВОГОДНИЙ ПЕРЕПОЛОХ <span class="version">v0.55</span></div></header><main>
 <section class="screen active"><div class="panel"><h1>Новогодний переполох!</h1><img class="screen-art" src="assets/start.webp" alt="Дед Мороз, Снегурочка и Вьюговей"><p>В мастерской Деда Мороза исчезла волшебная карта. Без неё подарки не найдут дорогу к детям!</p><p><b>Правило команды:</b> сначала обсудите задание, затем капитан озвучивает ответ. Важно объяснить свой выбор!</p><div class="btnrow"><button class="primary" data-action="next">Начать приключение</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Срочное дело!</h2><div class="letter-message"><p><b>«Дорогие ребята!</b></p><p>В нашей новогодней мастерской случилась беда. Ночью проказник Вьюговей налетел на мастерскую, перепутал волшебные знаки и разорвал карту, по которой сани находят дорогу к домам.</p><p>Подарки уже готовы, олени ждут сигнала, а праздничные часы неумолимо идут! Только дружная, внимательная и сообразительная команда сможет восстановить карту.</p><p>Вас ждут загадки, шифры, поиски, испытания на память и смекалку. Не спешите: внимательно рассматривайте картинки, обсуждайте решения и помогайте друг другу.</p><p><b>Я верю, что у вас всё получится! Спасите Новый год!</b><br>Ваш Дедушка Мороз 🎅»</p></div><div class="btnrow"><button class="primary" data-action="next">Берёмся за дело!</button></div></div></section>
 <section class="screen"><div class="panel"><h2>Праздник путешествует по миру</h2>
@@ -220,4 +223,56 @@ if(b.classList.contains("order")){if(locked||b.disabled)return;const step=Number
 for(let i=0;i<32;i++){const f=document.createElement("span");f.className="flake";f.textContent="❄";f.style.left=Math.random()*100+"%";f.style.fontSize=(22+Math.random()*22)+"px";f.style.animationDuration=(8+Math.random()*12)+"s";f.style.animationDelay=(-Math.random()*15)+"s";$("#snow").appendChild(f)}
 document.addEventListener("selectstart",e=>e.preventDefault());document.addEventListener("dragstart",e=>e.preventDefault());render();
 })();
-</script></body></html>
+</script>
+<script>
+/* v0.55: convert emoji text nodes, including dynamically-created game content, to SVG images */
+(()=> {
+  const emojiPattern = /\\p{Extended_Pictographic}(?:\\uFE0F)?/gu;
+  const excluded = new Set(["SCRIPT","STYLE","TEXTAREA","CODE"]);
+  function convert(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !emojiPattern.test(node.nodeValue)) { emojiPattern.lastIndex = 0; return NodeFilter.FILTER_REJECT; }
+        emojiPattern.lastIndex = 0;
+        let p = node.parentElement;
+        while (p) { if (excluded.has(p.tagName) || p.classList?.contains("emoji-svg")) return NodeFilter.FILTER_REJECT; p = p.parentElement; }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const value = node.nodeValue;
+      const fragment = document.createDocumentFragment();
+      let last = 0, match;
+      emojiPattern.lastIndex = 0;
+      while ((match = emojiPattern.exec(value))) {
+        if (match.index > last) fragment.append(document.createTextNode(value.slice(last, match.index)));
+        const glyph = match[0];
+        const code = [...glyph].map(ch => ch.codePointAt(0).toString(16)).filter(cp => cp !== "fe0f").join("-");
+        const img = document.createElement("img");
+        img.className = "emoji-svg";
+        img.alt = glyph;
+        img.setAttribute("role","img");
+        img.draggable = false;
+        img.src = "https://cdn.jsdelivr.net/gh/twitter/twemoji@latest/assets/svg/" + code + ".svg";
+        img.onerror = () => { const fallback = document.createTextNode(glyph); img.replaceWith(fallback); };
+        fragment.append(img);
+        last = match.index + glyph.length;
+      }
+      if (last < value.length) fragment.append(document.createTextNode(value.slice(last)));
+      node.replaceWith(fragment);
+    }
+  }
+  convert(document.body);
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === Node.TEXT_NODE) convert(node.parentElement || document.body);
+        else if (node.nodeType === Node.ELEMENT_NODE && !excluded.has(node.tagName)) convert(node);
+      }
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body></html>
