@@ -123,27 +123,37 @@
     }).join("");
   }
   function render(){renderCalendar();renderUpcoming();}
+  function showSelectedDate(selectedDate,scroll=false){
+    const m=selectedDate.getMonth()+1,d=selectedDate.getDate();
+    const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d;});
+    if(!matches.length){
+      $("selectedBirthdays").hidden=true;
+      $("selectedBirthdaysList").innerHTML="";
+      return;
+    }
+    $("selectedDateTitle").textContent="События — "+d+" "+monthFull[m-1]+" "+selectedDate.getFullYear();
+    $("selectedBirthdaysList").innerHTML=matches.map((event,index)=>{
+      const p=eventParts(event),info=typeOf(event);
+      const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
+      const detail=years>=0?years+" "+ageWord(years):"";
+      const hue=(index*137.508)%360;
+      return `<div class="upcoming-item selected-event-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><span class="selected-event-icon" aria-hidden="true">${info.icon}</span><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
+    }).join("");
+    $("selectedBirthdays").hidden=false;
+    if(scroll)$("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
   $("prevMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar();});
   $("nextMonth").addEventListener("click",()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();});
-  $("todayButton").addEventListener("click",()=>{viewDate=new Date();renderCalendar();});
+  $("todayButton").addEventListener("click",()=>{
+    viewDate=new Date();
+    renderCalendar();
+    showSelectedDate(new Date(),true);
+  });
   $("calendarGrid").addEventListener("click",event=>{
     const day=event.target.closest("[data-day]");
     if(!day)return;
-    const [,m,d]=day.dataset.day.split("-").map(Number);
-    const selectedDate=new Date(Number(day.dataset.day.slice(0,4)),m-1,d);
-    const matches=events.filter(e=>{const p=eventParts(e);return p&&p.month===m-1&&p.day===d;});
-    if(matches.length){
-      $("selectedDateTitle").textContent="События — "+d+" "+monthFull[m-1]+" "+selectedDate.getFullYear();
-      $("selectedBirthdaysList").innerHTML=matches.map(event=>{
-        const p=eventParts(event),info=typeOf(event);
-        const years=event.type==="birthday"&&event.ageAtDeath!==undefined?event.ageAtDeath:event.type==="wedding"&&event.yearsAtEnd!==undefined?Math.min(selectedDate.getFullYear()-p.year,event.yearsAtEnd):selectedDate.getFullYear()-p.year;
-        const detail=years>=0?years+" "+ageWord(years):"";
-        const hue=(matches.indexOf(event)*137.508)%360;
-        return `<div class="upcoming-item selected-event-item" style="--event-hue:${hue.toFixed(2)}" data-type="${escapeHtml(event.type)}"><span class="selected-event-icon" aria-hidden="true">${info.icon}</span><div class="upcoming-event-content"><strong>${escapeHtml(event.name)}</strong><span class="event-type">${info.label}</span></div>${detail?`<span class="birthday-age">${detail}</span>`:""}</div>`;
-      }).join("");
-      $("selectedBirthdays").hidden=false;
-      $("selectedBirthdays").scrollIntoView({behavior:"smooth",block:"nearest"});
-    }else{$("selectedBirthdays").hidden=true;}
+    const [year,m,d]=day.dataset.day.split("-").map(Number);
+    showSelectedDate(new Date(year,m-1,d),true);
   });
   async function init(){
     try{
@@ -152,6 +162,7 @@
       const data=await response.json();
       events=buildEvents(data);
       render();
+      showSelectedDate(new Date());
     }catch(error){events=[];render();showToast("Ошибка загрузки events.json");console.error("Event calendar:",error);}
   }
   init();
