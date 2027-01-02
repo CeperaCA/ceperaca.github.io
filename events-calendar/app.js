@@ -30,7 +30,7 @@
     return null;
   };
   const dateString = date => date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());
-  const holidayEventsForYear = year => holidays.map(h=>({name:h.name,date:dateString(holidayDate(h,year)),type:"holiday",...(Number.isInteger(h.since)?{since:h.since}:{})}));
+  const holidayEventsForYear = year => holidays.map(h=>({...h,type:"holiday"}));
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const ageWord = n => {
     const a=n%10,b=n%100;
@@ -117,7 +117,7 @@
     $("calendarGrid").innerHTML=html;
   }
   function renderUpcoming(){
-    const all=[...events,...holidayEventsForYear(new Date().getFullYear()),...holidayEventsForYear(new Date().getFullYear()+1)];
+    const all=[...events,...holidayEventsForYear(new Date().getFullYear())];
     const upcoming=all.map(event=>({event,next:nextEvent(event)})).filter(x=>x.next&&x.next.days>=0&&x.next.days<=30).sort((a,b)=>a.next.days-b.next.days);
     if(!upcoming.length){
       $("upcomingList").innerHTML='<div class="empty-small">В ближайшие 30 дней событий нет</div>';
